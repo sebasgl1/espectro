@@ -102,6 +102,7 @@ details>div{display:grid;gap:18px;padding:8px 0 4px}
 .j{pointer-events:auto;touch-action:none;cursor:grab;font-weight:800;transition:opacity .2s}
 .j.anda{transition:transform .38s cubic-bezier(.2,.9,.3,1.15),opacity .2s}
 .j.no{pointer-events:none}.j.fuera{opacity:0;pointer-events:none}
+.j *{pointer-events:none} /* el dedo siempre toca el botón: el dibujo se reemplaza al cambiar de gesto y se perdería el toque */
 .j .f{transition:transform .15s;filter:none}
 .j.drag{cursor:grabbing}.j.drag .f{transform:scale(1.16) rotate(var(--lean,0deg))}
 .tag{display:block;width:max-content;max-width:calc(var(--g) + 18px);margin:-3px 0 0 50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;line-height:1.25;padding:2px 8px;border-radius:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:relative}
