@@ -563,8 +563,8 @@ function fase(f){
  $('frase').textContent=S.f.t;$('ronda').textContent=`${S.r+1} de ${S.tot}`;
  $('otra').hidden=!S.extra.length||!['piensa','hero','turno','pon'].includes(f)||S.pos.some(Boolean);
  if(f==='piensa'){let n=C.pensar;c.textContent=n;reloj=setInterval(()=>{n--;if(n>0){c.textContent=n;if(n<4)nota(440)}else{fase('pon');aviso('¡Ya!');acorde(660,880)}},1000)}
- if(f==='debate'){S.ini=S.pos.map(p=>({...p}));const o=S.pos.map((p,i)=>[p.v,i]).sort((a,b)=>a[0]-b[0]),dif=o.at(-1)[0]-o[0][0];
-  S.puntas=dif<.25?[Math.floor(Math.random()*S.jug.length)]:mezcla([o[0][1],o.at(-1)[1]]);S.junto=dif<.25;acorde(392,523,659)}
+ if(f==='debate'){S.ini=S.pos.map(p=>({...p}));const o=S.pos.map((p,i)=>[p.v,i]).sort((a,b)=>a[0]-b[0]),dif=o[o.length-1][0]-o[0][0];
+  S.puntas=dif<.25?[Math.floor(Math.random()*S.jug.length)]:mezcla([o[0][1],o[o.length-1][1]]);S.junto=dif<.25;acorde(392,523,659)}
  if(f==='revela'){S.puntos=S.pos.map((p,i)=>{if(i===S.hero)return null;const d=Math.abs(p.v-S.pos[S.hero].v);return d<=.08?3:d<=.17?2:d<=.27?1:0});acorde(392,523,784)}
  bandeja();pinta(true);salva();
 }
@@ -607,7 +607,7 @@ $('otra').onclick=()=>{if(!S.extra.length)return;let k=S.extra.findIndex(f=>f.n=
 $('salir').onclick=()=>{$('terminar').hidden=!S.log.length;$('dsalir').showModal()};
 $('sisalir').onclick=()=>{$('dsalir').close();clearInterval(reloj);salva();S=null;ver('home');inicio()};
 $('terminar').onclick=()=>{$('dsalir').close();clearInterval(reloj);final()};
-$('grande').hidden=!document.fullscreenEnabled;
+$('grande').hidden=!!window.Nativo||!document.fullscreenEnabled; // la app de Android ya usa toda la pantalla
 $('grande').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{$('grande').hidden=true})};
 document.addEventListener('fullscreenchange',()=>$('grande').textContent=document.fullscreenElement?'Reducir':'Ampliar');
 
@@ -712,7 +712,7 @@ function final(){
   tit=mx?`${g.map(nom).join(' y ')} ${g.length>1?'conocen':'conoce'} mejor al parche`:'Nadie conoce a nadie';
   R.pts.map((p,i)=>[p,i]).sort((a,b)=>b[0]-a[0]).forEach(([p,i],k)=>P.push([k?'Puntos':'Más puntos',nom(i),`${p} ${p===1?'punto':'puntos'}`]));
   const lb=R.libro.map(x=>x===null?null:-x),k=top(lb),m=top(R.libro);if(k>=0&&k!==m){P.push(['Libro abierto',nom(k),'Fue quien más fácil les quedó de adivinar.']);P.push(['Caja fuerte',nom(m),'Nadie le atina a lo que piensa.'])}}
- else{const a=R.par[0],z=R.par.at(-1);duo=[a.a,a.b];tit=`${nom(a.a)} y ${nom(a.b)} piensan igualito`;if(a.s<80)tit=`${nom(a.a)} y ${nom(a.b)} son los más parecidos`;
+ else{const a=R.par[0],z=R.par[R.par.length-1];duo=[a.a,a.b];tit=`${nom(a.a)} y ${nom(a.b)} piensan igualito`;if(a.s<80)tit=`${nom(a.a)} y ${nom(a.b)} son los más parecidos`;
   P.push(['Almas gemelas',`${nom(a.a)} y ${nom(a.b)}`,`Coinciden en un ${a.s} %.`]);if(z!==a)P.push(['Polos opuestos',`${nom(z.a)} y ${nom(z.b)}`,`Coinciden en un ${z.s} %.`]);
   const m=top(R.mov);P.push(R.mov[m]>.05?['Mente abierta',nom(m),'Fue quien más cambió de opinión.']:['Mente abierta','Nadie','Nadie dio su brazo a torcer.']);
   if(S.jug.length>2)P.push(['Va por su lado',nom(top(R.raro)),'Quedó más lejos del resto del grupo.']);
@@ -723,10 +723,13 @@ function final(){
  texto=[`Espectro: ${tit}`,...P.map(([a,b,c])=>`${a}: ${b}. ${c}`.trim()),'','Frases:',...L.map(l=>`- ${l.f.t} [${l.voto>0?'buena':l.voto<0?'floja':'sin voto'}, división ${Math.round(abre(l)*200)} %, se movieron ${l.pos.filter((p,i)=>Math.abs(p.v-l.ini[i].v)>.02).length}]`)].join('\n');
  acorde(523,659,784,1047);try{localStorage.removeItem('espectro-partida')}catch{}
 }
-$('copiar').onclick=async()=>{try{await navigator.clipboard.writeText(texto);$('copiar').textContent='Copiado'}catch{$('copiar').textContent='No se pudo copiar'}setTimeout(()=>$('copiar').textContent='Copiar resultados',1800)};
+$('copiar').onclick=async()=>{try{window.Nativo?Nativo.copiar(texto):await navigator.clipboard.writeText(texto);$('copiar').textContent='Copiado'}catch{$('copiar').textContent='No se pudo copiar'}setTimeout(()=>$('copiar').textContent='Copiar resultados',1800)};
 $('revancha').onclick=nueva;$('volver').onclick=()=>{S=null;ver('home');inicio()};$('jugar').onclick=nueva;
 const retoma=s=>{S=s;if(!S||!S.jug)return;S.jug=pasa(S.jug);if(S.fase==='fin')return final();monta();if(S.fase==='debate'||S.fase==='revela'){S.t=0;bandeja();$('frase').textContent=S.f.t;$('ronda').textContent=`${S.r+1} de ${S.tot}`;$('otra').hidden=true;pinta()}else fase(S.fase)};
 $('seguir').onclick=()=>retoma(lee('espectro-partida',null));
+
+// Botón Atrás de Android: devuelve true si cerró o preguntó algo, false si ya se puede salir de la app
+window.atras=()=>{const d=document.querySelector('dialog[open]');if(d)d.close();else if(!$('game').hidden)$('salir').click();else if(!$('fin').hidden)$('volver').click();else return false;return true};
 
 const arranca=d=>{if(d?.C)C={...C,...d.C,jug:pasa(d.C.jug)};ver('home');opciones();inicio();if(d?.S)retoma(d.S)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,C}));
