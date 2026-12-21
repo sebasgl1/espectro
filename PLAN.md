@@ -60,6 +60,8 @@ El mazo tiene 152 frases originales al estilo de los debates de Jubilee: 39 para
 **Cómo escogerlas con datos.** En la discusión hay botones "Buena" y "Floja". "Copiar resultados" incluye, por cada frase, el voto, qué tanto dividió y cuántos se movieron. Con dos o tres noches de juego se sabe cuáles quitar.
 
 ## 7. Código para Android
+**Versión 0.1 (hecha):** la app lleva `index.html` adentro y lo muestra a pantalla completa. Así el juego se corrige una sola vez y sirve para la web y para Android. Lo que sigue es el plan de una versión nativa, que solo vale la pena si la 0.1 se queda corta.
+
 Kotlin y Jetpack Compose, como Sintonía. Sin internet para jugar, sin cuentas y sin anuncios.
 
 | Archivo | Responsabilidad |

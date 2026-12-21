@@ -7,6 +7,10 @@ Juego de grupo en español para un solo celular. Sale una frase, cada persona ar
 - Fantasmas personalizables por piezas, con gestos según lo que pasa en la partida.
 - De 2 a 12 personas (Te conozco, desde 3).
 
+## Instalar en Android
+Descarga `espectro.apk` desde [Releases](../../releases/latest). Desde Android 8, sin internet y sin anuncios.
+
 ## Archivos
-- `index.html`: prototipo web completo, sin dependencias aparte de las fuentes. Se abre directo en el navegador.
+- `index.html`: el juego completo. Se abre en el navegador y es el mismo que va dentro de la app.
+- `app/`: app de Android que lo incluye con sus letras. GitHub Actions la compila, la prueba en Android 12 y 15, y publica cada versión de `main`.
 - `PLAN.md`: reglas, interfaz, gráficos, código para Android y etapas.
