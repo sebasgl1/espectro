@@ -67,11 +67,16 @@ class JuegoTest {
         js("document.getElementById('pensar-3').click();document.getElementById('jugar').click()")
         espera("JSON.parse(localStorage.getItem('espectro-partida')||'{}').fase==='pon'")
         SystemClock.sleep(600)
+        // Varias veces seguidas y cambiando de lado: la falla de dos dedos era intermitente
+        repeat(6) { vez -> arrastrarAmbos(if (vez % 2 == 0) .15f else .85f) }
+    }
+
+    private fun arrastrarAmbos(lado: Float) {
         val lugar = IntArray(2).also { app.web.getLocationOnScreen(it) }
         val n = js("(()=>{const d=devicePixelRatio,c=i=>{const r=document.getElementById('j'+i).getBoundingClientRect();return [(r.x+r.width/2)*d,(r.y+r.height/2)*d]},z=document.getElementById('zonas').getBoundingClientRect();return [...c(0),...c(1),z.width*d,(z.y+z.height/2)*d].join()})()")
             .trim('"').split(',').map { it.toFloat() }
         val desde = arrayOf(floatArrayOf(n[0], n[1]), floatArrayOf(n[2], n[3]))
-        val hasta = arrayOf(floatArrayOf(n[4] * .15f, n[5]), floatArrayOf(n[4] * .85f, n[5]))
+        val hasta = arrayOf(floatArrayOf(n[4] * lado, n[5]), floatArrayOf(n[4] * (1 - lado), n[5]))
         val inicio = SystemClock.uptimeMillis()
         fun toque(accion: Int, dedos: Int, k: Float) {
             val p = Array(dedos) { i -> MotionEvent.PointerProperties().apply { id = i; toolType = MotionEvent.TOOL_TYPE_FINGER } }
@@ -92,7 +97,9 @@ class JuegoTest {
         repeat(8) { toque(MotionEvent.ACTION_MOVE, 2, 1f); SystemClock.sleep(25) }
         toque(MotionEvent.ACTION_POINTER_UP or segundo, 2, 1f)
         toque(MotionEvent.ACTION_UP, 1, 1f)
-        espera("(p=>p[0]&&p[1]&&p[0].v<.35&&p[1].v>.65)(JSON.parse(localStorage.getItem('espectro-partida')).pos)")
+        val (izq, der) = if (lado < .5f) 0 to 1 else 1 to 0
+        espera("(p=>p[$izq]&&p[$der]&&p[$izq].v<.35&&p[$der].v>.65)(JSON.parse(localStorage.getItem('espectro-partida')).pos)")
+        SystemClock.sleep(500) // que terminen de acomodarse
     }
 
     @Test fun atrasPreguntaAntesDeSalir() {

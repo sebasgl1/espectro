@@ -41,6 +41,7 @@ class MainActivity : Activity() {
             settings.allowFileAccess = false
             settings.allowContentAccess = false
             settings.textZoom = 100
+            settings.setSupportZoom(false) // varios dedos mueven fantasmas, no hacen zoom
             overScrollMode = View.OVER_SCROLL_NEVER
             addJavascriptInterface(Nativo(), "Nativo")
             webViewClient = Cliente()

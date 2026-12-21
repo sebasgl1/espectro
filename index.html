@@ -668,6 +668,8 @@ const roA=new ResizeObserver(()=>pinta());roA.observe($('arena'));roA.observe($(
 
 /* ---------- Arrastrar y lanzar, con varios dedos a la vez ---------- */
 let zi=5;
+// Algunos navegadores toman dos dedos como zoom y cancelan el arrastre aunque haya touch-action:none; así no
+for(const t of['touchstart','touchmove'])$('capa').addEventListener(t,e=>{if(e.target.closest('.j')&&e.cancelable)e.preventDefault()},{passive:false});
 $('capa').addEventListener('pointerdown',e=>{const b=e.target.closest('.j');if(!b||!S)return;const i=+b.dataset.i;if(!puede(i)||[...D.values()].some(d=>d.i===i))return;
  e.preventDefault();b.setPointerCapture(e.pointerId);const [x,y]=S.pos[i]?px(S.pos[i]):puesto(i);
  D.set(e.pointerId,{i,b,dx:e.clientX-x,dy:e.clientY-y,x,y,x0:x,y0:y,h:[[e.timeStamp,x,y]]});b.classList.remove('anda');b.classList.add('drag');b.style.zIndex=++zi;nota(330,.06);gestos()});
