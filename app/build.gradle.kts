@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.sebasgl1.espectro"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = (findProperty("codigoPrueba") as String?)?.toInt() ?: 2 // codigoPrueba: solo para probar la actualización
+        versionName = "0.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

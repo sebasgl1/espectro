@@ -4,10 +4,13 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.graphics.Color
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.WindowInsets
@@ -20,19 +23,26 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import java.io.IOException
+import java.util.concurrent.Executors
 
 /** Muestra el juego (index.html, incluido en la app) a pantalla completa y sin internet. */
 class MainActivity : Activity() {
     lateinit var web: WebView
         private set
+    private lateinit var actualizador: Actualizador
+    private val fondo = Executors.newSingleThreadExecutor()
+    private var nueva: Version? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) // que no se apague en plena discusión
-        if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) WebView.setWebContentsDebuggingEnabled(true)
+        val pruebas = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+        if (pruebas) WebView.setWebContentsDebuggingEnabled(true)
+        actualizador = Actualizador(applicationContext, intent.getStringExtra("servidor")?.takeIf { pruebas } ?: Actualizador.SERVIDOR)
 
         web = WebView(this).apply {
             settings.javaScriptEnabled = true
@@ -92,9 +102,44 @@ class MainActivity : Activity() {
 
     override fun onPause() { super.onPause(); web.onPause() }
     override fun onResume() { super.onResume(); web.onResume() }
-    override fun onDestroy() { web.destroy(); super.onDestroy() }
+    override fun onDestroy() { fondo.shutdown(); web.destroy(); super.onDestroy() }
+
+    /** Le cuenta al juego en qué va la actualización (función actualiza de index.html). */
+    private fun avisa(estado: String, vararg datos: Pair<String, Any>) = runOnUiThread {
+        if (!isDestroyed) web.evaluateJavascript("window.actualiza&&actualiza(${JSONObject.quote(estado)},${JSONObject(mapOf(*datos))})", null)
+    }
+
+    private fun enFondo(tarea: () -> Unit) = fondo.execute {
+        try { tarea() } catch (e: Exception) { avisa("error", "motivo" to if (e is java.net.UnknownHostException || e is java.net.ConnectException) "¿Hay internet?" else "Motivo: ${e.message}.") }
+    }
 
     inner class Nativo {
+        @JavascriptInterface
+        fun version(): String = actualizador.nombreActual
+
+        @JavascriptInterface
+        fun buscar() = enFondo {
+            nueva = actualizador.buscar()
+            nueva?.let { avisa("hay", "nombre" to it.nombre, "notas" to it.notas, "kb" to it.tamano / 1024) } ?: avisa("aldia")
+        }
+
+        @JavascriptInterface
+        fun actualizar() {
+            if (!packageManager.canRequestPackageInstalls()) return avisa("permiso")
+            enFondo {
+                val v = nueva ?: return@enFondo avisa("aldia")
+                var antes = -1
+                val apk = actualizador.descargar(v) { if (it != antes) { antes = it; avisa("bajando", "avance" to it) } }
+                avisa("instalando")
+                actualizador.instalar(apk, confirmar = { startActivity(it) }, falla = { if (it == null) avisa("cancelada") else avisa("error", "motivo" to "Motivo: $it.") })
+            }
+        }
+
+        @JavascriptInterface
+        fun darPermiso() = runOnUiThread {
+            startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+        }
+
         @JavascriptInterface
         fun copiar(texto: String) = runOnUiThread {
             getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Espectro", texto))

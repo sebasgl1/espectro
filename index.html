@@ -139,6 +139,9 @@ details>div{display:grid;gap:18px;padding:8px 0 4px}
 dialog{border:0;border-radius:20px;max-width:min(520px,calc(100vw - 32px));padding:22px;color:var(--ink);background:#fff}
 dialog::backdrop{background:#21133ab0}
 dialog h2{font-size:26px;margin-bottom:12px}
+#dnueva{width:min(420px,calc(100vw - 32px))}#ntexto{white-space:pre-line;margin-bottom:16px;max-height:40vh;overflow-y:auto}
+#navance{width:100%;height:14px;accent-color:var(--ink);margin-bottom:16px}
+#version{color:var(--mid);font-size:14px;justify-self:center}
 #deditor{padding:0;width:min(520px,calc(100vw - 20px));max-width:none;height:min(680px,calc(100vh - 20px));height:min(680px,calc(100dvh - 20px));max-height:none;overflow:hidden}
 #deditor[open]{display:grid;grid-template:auto auto auto minmax(0,1fr) auto/minmax(0,1fr)}
 #vista{position:relative;height:clamp(130px,26vh,190px);overflow:hidden}
@@ -201,6 +204,7 @@ dialog ol{margin:0 0 16px;padding-left:1.3em;display:grid;gap:8px}
           <div id="mias"></div><small>Quedan guardadas en este celular y salen de primeras.</small></section>
       </div>
     </details>
+    <button id="version" hidden></button>
     <div id="pie"><button id="seguir" hidden>Seguir la partida</button><button id="ayuda">Cómo se juega</button><button class="main" id="jugar">Jugar</button></div>
   </div>
 </section>
@@ -237,6 +241,8 @@ dialog ol{margin:0 0 16px;padding-left:1.3em;display:grid;gap:8px}
   <div id="piezas"></div>
   <div id="cierre"><small id="gemelo"></small><button class="main" id="dlisto" data-cerrar>Listo</button></div>
 </dialog>
+<dialog id="dnueva"><h2 id="ntitulo"></h2><p id="ntexto" aria-live="polite"></p><progress id="navance" max="100" hidden aria-label="Descarga"></progress>
+  <div class="fila"><button class="main" id="nsi"></button><button data-cerrar>Cerrar</button></div></dialog>
 <dialog id="dsalir"><h2>¿Salir de la partida?</h2><p style="margin-bottom:16px">Queda guardada en este celular y la pueden seguir después.</p>
   <div class="fila"><button class="main" id="sisalir">Salir</button><button data-cerrar>Seguir jugando</button><button id="terminar">Terminar y ver resultados</button></div></dialog>
 
@@ -730,6 +736,23 @@ $('copiar').onclick=async()=>{try{window.Nativo?Nativo.copiar(texto):await navig
 $('revancha').onclick=nueva;$('volver').onclick=()=>{S=null;ver('home');inicio()};$('jugar').onclick=nueva;
 const retoma=s=>{S=s;if(!S||!S.jug)return;S.jug=pasa(S.jug);if(S.fase==='fin')return final();monta();if(S.fase==='debate'||S.fase==='revela'){S.t=0;bandeja();$('frase').textContent=S.f.t;$('ronda').textContent=`${S.r+1} de ${S.tot}`;$('otra').hidden=true;pinta()}else fase(S.fase)};
 $('seguir').onclick=()=>retoma(lee('espectro-partida',null));
+
+/* ---------- Actualizar: solo dentro de la app de Android, que hace el trabajo y llama a actualiza() ---------- */
+if(window.Nativo?.buscar){
+ const v=Nativo.version(), revisa=()=>{actualiza('buscando');if(!$('dnueva').open)$('dnueva').showModal();Nativo.buscar()};
+ $('version').hidden=false;$('version').textContent=`Versión ${v} · Buscar actualización`;$('version').onclick=revisa;
+ const E={ // estado: título, texto, botón y lo que hace
+  buscando:()=>['Buscando…','Revisando si hay una versión nueva.'],
+  aldia:()=>['Estás al día',`Ya tienes la última versión (${v}).`],
+  hay:d=>[`Versión ${d.nombre} disponible`,`${d.notas}\n\nDescarga: ${d.kb} KB. Tus nombres, fantasmas y frases se conservan.`,'Actualizar',()=>Nativo.actualizar()],
+  permiso:()=>['Falta un permiso','Android pide permitir que Espectro instale sus actualizaciones. Es una sola vez. Actívalo y vuelve aquí; si la app se reinicia, busca la actualización de nuevo.','Dar permiso',()=>{Nativo.darPermiso();actualiza('listo')}],
+  listo:()=>['¿Ya diste el permiso?','Entonces sigamos con la actualización.','Actualizar',()=>Nativo.actualizar()],
+  bajando:()=>['Descargando…',''],
+  instalando:()=>['Confirma en Android','Toca Actualizar en la ventana de Android. La app se cierra al terminar: ábrela otra vez.'],
+  cancelada:()=>['No se instaló','Cancelaste la instalación.','Intentar de nuevo',()=>Nativo.actualizar()],
+  error:d=>['No se pudo actualizar',d.motivo,'Intentar de nuevo',revisa]};
+ window.actualiza=(e,d={})=>{const [t,x,b,f]=E[e](d);$('ntitulo').textContent=t;$('ntexto').textContent=x;$('navance').hidden=e!=='bajando';$('navance').value=d.avance||0;$('nsi').hidden=!b;$('nsi').textContent=b||'';$('nsi').onclick=f||null};
+}
 
 // Botón Atrás de Android: devuelve true si cerró o preguntó algo, false si ya se puede salir de la app
 window.atras=()=>{const d=document.querySelector('dialog[open]');if(d)d.close();else if(!$('game').hidden)$('salir').click();else if(!$('fin').hidden)$('volver').click();else return false;return true};

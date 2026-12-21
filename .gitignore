@@ -7,3 +7,8 @@ local.properties
 *.keystore
 *.jks
 !app/debug.keystore
+servidor/
+actual.apk
+espectro.apk
+pantallas/
+version.json

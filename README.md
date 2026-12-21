@@ -8,7 +8,10 @@ Juego de grupo en español para un solo celular. Sale una frase, cada persona ar
 - De 2 a 12 personas (Te conozco, desde 3).
 
 ## Instalar en Android
-Descarga `espectro.apk` desde [Releases](../../releases/latest). Desde Android 8, sin internet y sin anuncios.
+Descarga `espectro.apk` desde [Releases](../../releases/latest). Desde Android 8 y sin anuncios. Se juega sin internet; solo se usa al tocar **Buscar actualización**, que está al final del inicio.
+
+## Publicar una versión
+Sube `versionCode` y `versionName` en `app/build.gradle.kts`, escribe los cambios en `novedades.txt` y sube todo a `main`. Si las pruebas pasan, se publica sola y la app la ofrece.
 
 ## Archivos
 - `index.html`: el juego completo. Se abre en el navegador y es el mismo que va dentro de la app.

@@ -36,7 +36,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - uses: actions/download-artifact@v4
         with: { name: apk }
-      - run: ./gradlew assembleDebug assembleDebugAndroidTest
+      - name: Preparar una versión más nueva para probar la actualización
+        run: |
+          ./gradlew assembleDebug -PcodigoPrueba=999
+          mkdir servidor && cp app/build/outputs/apk/debug/app-debug.apk servidor/espectro.apk
+          python3 .github/scripts/version.py servidor/espectro.apk 999 > servidor/version.json
+          ./gradlew assembleDebug assembleDebugAndroidTest
+          cp app/build/outputs/apk/debug/app-debug.apk actual.apk
       - name: Activar aceleración del emulador
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -68,13 +74,16 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: pantallas-35, path: pantallas }
       - run: echo "VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)" >> "$GITHUB_ENV"
+      - run: python3 .github/scripts/version.py espectro.apk > version.json && cat version.json
       - uses: softprops/action-gh-release@v2
         with:
+          body_path: novedades.txt
           tag_name: v${{ env.VERSION }}
           name: Espectro ${{ env.VERSION }}
           target_commitish: ${{ github.sha }}
           files: |
             espectro.apk
+            version.json
             pantallas/1-vertical.png
             pantallas/2-acostado.png
           make_latest: true

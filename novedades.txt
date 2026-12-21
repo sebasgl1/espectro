@@ -1,0 +1,1 @@
+Botón para buscar e instalar actualizaciones desde la app.
