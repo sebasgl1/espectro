@@ -10,7 +10,6 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 if ! ./gradlew connectedDebugAndroidTest --stacktrace; then
   # La causa queda como anotación en la página de la ejecución
   python3 .github/scripts/causa.py
-  adb logcat -d | grep -E "chromium|AndroidRuntime" | tail -12 | cut -c1-400 | sed 's/^/::error title=registro::/'
   adb shell dumpsys webviewupdate | grep -i "current webview" | sed 's/^/::error title=webview::/'
   foto 0-falla
   exit 1

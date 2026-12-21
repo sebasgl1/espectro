@@ -32,14 +32,27 @@ class JuegoTest {
     private fun espera(condicion: String) {
         val fin = SystemClock.uptimeMillis() + 30_000
         while (js("!!($condicion)") != "true") {
-            check(SystemClock.uptimeMillis() < fin) { "No se cumplió: $condicion" }
+            check(SystemClock.uptimeMillis() < fin) { "No se cumplió: $condicion\n${estado()}" }
             SystemClock.sleep(150)
         }
+    }
+
+    /** Lo que hace falta para entender una falla: quién tiene el control de la pantalla y qué vieron los dedos. */
+    private fun estado(): String {
+        val ventana = inst.uiAutomation.executeShellCommand("dumpsys window").let { fd ->
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(fd).bufferedReader().readLines().filter { "mCurrentFocus" in it }.joinToString { it.trim() }
+        }
+        return "foco=${app.hasWindowFocus()} $ventana\n" +
+            "fase=" + js("JSON.stringify([JSON.parse(localStorage.getItem('espectro-partida')||'{}')].map(s=>[s.fase,s.pos])[0])") +
+            "\ndedos=" + js("(window.dedos||[]).join(' ')")
     }
 
     @Before fun abrir() {
         app = inst.startActivitySync(Intent(inst.targetContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
         espera("document.readyState==='complete'&&document.querySelectorAll('.ficha').length>0")
+        val fin = SystemClock.uptimeMillis() + 20_000
+        while (!app.hasWindowFocus() && SystemClock.uptimeMillis() < fin) SystemClock.sleep(100)
+        js("window.dedos=[];let n=0;for(const t of['pointerdown','pointermove','pointerup','pointercancel'])addEventListener(t,e=>{if(t!=='pointermove'||n++%6===0)dedos.push(t.slice(7)+e.pointerId+'@'+Math.round(e.clientX)+','+Math.round(e.clientY)+'/'+Math.round(e.timeStamp)+(e.target.closest?.('.j')?.id||'-'))},true)")
     }
 
     @After fun cerrar() { js("localStorage.clear()"); app.finish(); inst.waitForIdleSync() }
