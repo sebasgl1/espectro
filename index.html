@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Espectro</title>
+<meta name="claude:search" content="Juego de grupo en español para un solo celular. Sale una frase y cada persona arrastra o lanza su fantasma a una línea de seis colores, de muy en desacuerdo a muy de acuerdo; luego discuten y pueden cambiar de opinión. Cada fantasma se puede personalizar por piezas y hace gestos según lo que pasa. Tiene tres modos, niveles, frases propias y resumen final. Parecido a los videos de Spectrum, a un juego de debate o a un party game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#21133a;--paper:#fff;--soft:#f1edf7;--mid:#5d5074;--c0:#ff5b45;--c1:#ff9548;--c2:#ffcf4d;--c3:#8fe0d8;--c4:#4dbbea;--c5:#6a92ff;--g:62px;--T:130px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:600 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.lila{font-family:"Lilita One","Arial Rounded MT Bold",system-ui,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:var(--soft);border-radius:14px;min-height:44px;padding:8px 16px;font-weight:800;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.main{background:var(--ink);color:#fff}
+.main:focus-visible{outline-color:var(--c1)}
+
+.bandas{display:grid;grid-template-columns:calc(var(--g)/2 + (100% - var(--g))/6) repeat(4,calc((100% - var(--g))/6)) 1fr}
+.bandas i:nth-child(1){background:var(--c0)}.bandas i:nth-child(2){background:var(--c1)}.bandas i:nth-child(3){background:var(--c2)}
+.bandas i:nth-child(4){background:var(--c3)}.bandas i:nth-child(5){background:var(--c4)}.bandas i:nth-child(6){background:var(--c5)}
+
+/* inicio */
+#home{min-height:100%;display:grid;grid-template-rows:auto 1fr}
+#poster{position:relative;height:min(44vh,360px);min-height:250px;overflow:hidden}
+#poster .bandas{position:absolute;inset:0}
+#poster header{position:absolute;inset:18px 16px auto;text-align:center}
+#poster h1{font-size:clamp(52px,15vw,84px)}
+#poster header p{max-width:34ch;margin:4px auto 0;font-weight:800}
+#panel{padding:20px 16px 0;max-width:640px;width:100%;margin:auto;display:grid;gap:22px;align-content:start}
+#panel h2{font-size:22px;margin-bottom:8px}
+#panel small{color:var(--mid);font-size:14px;display:block;margin-top:6px}
+.fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+form.fila{flex-wrap:nowrap}
+input[type=text]{flex:1;min-height:48px;border:2px solid var(--ink);border-radius:14px;padding:8px 14px;background:#fff;font-size:16px}
+#nombres{margin-top:10px}
+.ficha{display:flex;background:var(--soft);border-radius:14px}
+.ficha button{display:flex;gap:6px;align-items:center;background:none;padding:4px 4px 4px 8px}
+.ficha .x{min-width:40px;justify-content:center;padding:0}
+#coro button{padding:0;background:none;min-height:0;font-weight:600}
+#nombres .f{--g:28px}
+#nombres .x,#mias .x{color:var(--mid);font-size:20px;line-height:1}
+.op{position:relative;display:block}
+.op input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.op span{display:block;padding:10px 16px;border-radius:14px;background:var(--soft);font-weight:800}
+.op b{font:400 19px/1.2 "Lilita One",system-ui,sans-serif;display:block}
+.op input:checked+span{background:var(--c2);box-shadow:inset 0 0 0 2px var(--ink)}
+.op input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+#modos{display:grid;gap:8px}
+details{border-top:2px solid var(--soft);padding-top:6px}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:800}
+summary::after{content:"+";margin-left:auto;font-size:24px}
+details[open] summary::after{content:"−"}
+details>div{display:grid;gap:18px;padding:8px 0 4px}
+#mias{display:grid;gap:6px;margin-top:8px}
+#mias button{text-align:left;display:flex;gap:10px;justify-content:space-between;font-weight:600}
+#pie{position:sticky;bottom:0;background:var(--paper);padding:12px 0 16px;display:flex;flex-wrap:wrap;gap:8px;z-index:2}#pie #jugar{flex:1 0 150px}#seguir{flex:1 0 100%}
+#pie .main{min-height:58px;font:400 24px "Lilita One",system-ui,sans-serif}
+@media(min-width:860px),(orientation:landscape) and (min-width:640px){
+ #home{grid-template:100vh/minmax(0,1fr) minmax(0,1fr)}
+ #poster{height:100%;position:sticky;top:0}
+ #panel{max-height:100vh;overflow-y:auto;padding-inline:24px;margin:0;max-width:none}
+}
+
+/* fantasma */
+.f{width:var(--g);display:block}
+.f svg{display:block;width:100%;height:auto;overflow:visible}
+
+/* juego */
+#game{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;user-select:none;-webkit-user-select:none}
+#bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:8px 12px}
+#frase{font-size:clamp(21px,5.6vmin,38px);text-align:center;padding-block:4px}
+#bar button{padding:6px 12px;font-size:14px}
+#ronda{font-size:14px;color:var(--mid);font-weight:800;white-space:nowrap}
+#izq,#der{display:flex;gap:8px;align-items:center}
+@media(max-width:620px) and (orientation:portrait){#bar{grid-template-columns:1fr auto}#frase{grid-column:1/-1;grid-row:2;min-height:3.4em;display:grid;place-content:center;font-size:clamp(23px,6.6vw,30px)}}
+#arena{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+#zonas{position:relative}
+#zonas i{font-style:normal;font-size:14px;font-weight:800;text-align:center;padding:6px 4px;line-height:1.15}
+#zonas i:nth-child(4){box-shadow:-2px 0 0 -0px var(--ink)}
+.punta-t{position:absolute;top:6px;font-size:14px;font-weight:800;line-height:1.15;max-width:8.5em}
+.punta-t.d{right:10px;text-align:right}.punta-t.i{left:10px}
+@media(max-width:759px){#zonas i{font-size:0}}
+@media(min-width:760px){.punta-t,.dice{display:none}}
+#cuenta{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;font-size:clamp(110px,40vmin,230px);z-index:3}
+#cuenta.t{font-size:clamp(30px,9vmin,64px);padding:0 24px}
+#cuenta.pum{animation:pum .9s forwards}
+@keyframes pum{0%{transform:scale(.5)}25%{transform:scale(1.15)}70%{opacity:1}100%{opacity:0;transform:scale(1.2)}}
+#tray{min-height:var(--T);padding:8px 12px 12px;display:grid;align-content:start;justify-items:center;gap:8px;text-align:center;background:var(--paper)}
+#tray.c{align-content:center}
+#tray p{font-size:16px;line-height:1.25;max-width:60ch}
+#tray .fila{justify-content:center}
+#tray .main{min-height:50px;padding-inline:22px;font:400 19px "Lilita One",system-ui,sans-serif}
+#tray .on{background:var(--c2);box-shadow:inset 0 0 0 2px var(--ink)}
+#capa{position:absolute;inset:0;pointer-events:none;z-index:4}
+.j,.antes{position:absolute;left:0;top:0;width:var(--g);padding:0;background:none;border-radius:16px;min-height:0;will-change:transform}
+.j{pointer-events:auto;touch-action:none;cursor:grab;font-weight:800;transition:opacity .2s}
+.j.anda{transition:transform .38s cubic-bezier(.2,.9,.3,1.15),opacity .2s}
+.j.no{pointer-events:none}.j.fuera{opacity:0;pointer-events:none}
+.j .f{transition:transform .15s;filter:none}
+.j.drag{cursor:grabbing}.j.drag .f{transform:scale(1.16) rotate(var(--lean,0deg))}
+.tag{display:block;width:max-content;max-width:calc(var(--g) + 18px);margin:-3px 0 0 50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;line-height:1.25;padding:2px 8px;border-radius:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:relative}
+.j.punta .tag{background:#fff;color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.j.punta .f{animation:salta .6s 3}
+.j.sale .f{animation:sale .5s backwards;animation-delay:var(--d,0s)}
+.j.hero .tag{background:#fff;color:var(--ink);box-shadow:0 0 0 3px var(--ink)}
+@keyframes salta{50%{transform:translateY(-14px)}}
+@keyframes sale{0%{transform:scale(0) rotate(-30deg)}70%{transform:scale(1.25)}}
+.dice{position:absolute;bottom:calc(100% + 16px);left:50%;transform:translateX(calc(-50% + var(--dx,0px)));background:#fff;color:var(--ink);box-shadow:0 0 0 2px var(--ink);border-radius:10px;font-size:14px;line-height:1.2;padding:4px 10px;white-space:nowrap;opacity:0}
+.j.drag.encima .dice{opacity:1}
+.antes{opacity:.45;pointer-events:none}
+.rastro{position:absolute;left:0;top:0;height:0;border-top:4px dotted var(--ink);transform-origin:0 0;opacity:.6}
+
+/* final */
+#fin{min-height:100%}
+#fin header{position:relative;padding:28px 16px 20px;overflow:hidden}
+#fin header .bandas{position:absolute;inset:0}
+#fin header>div:not(.bandas){position:relative;max-width:900px;margin:auto;text-align:center}
+#fin h1{font-size:clamp(34px,8vw,52px)}
+#duo{display:flex;justify-content:center;gap:18px;margin-top:16px;--g:84px}
+#fin main{max-width:900px;margin:auto;padding:24px 16px 32px;display:grid;gap:28px}
+#premios{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:20px 28px}
+#premios div{border-top:4px solid var(--ink);padding-top:10px}
+#premios h3{font-size:26px;margin:2px 0 4px;overflow-wrap:anywhere}
+#premios p{color:var(--mid);font-size:15px}
+#premios b{font-weight:800;font-size:15px}
+#recap{display:grid;gap:20px}
+#recap h2,#fin h2{font-size:24px}
+.tira{position:relative;height:58px;border-radius:12px;overflow:hidden;margin-top:6px;--g:34px}
+.tira .bandas{position:absolute;inset:0}
+.tira .f{position:absolute;top:8px}
+.tira em{position:absolute;bottom:2px;font:800 13px/1 Nunito,sans-serif;transform:translateX(-50%)}
+dialog{border:0;border-radius:20px;max-width:min(520px,calc(100vw - 32px));padding:22px;color:var(--ink);background:#fff}
+dialog::backdrop{background:#21133ab0}
+dialog h2{font-size:26px;margin-bottom:12px}
+#deditor{padding:0;width:min(520px,calc(100vw - 20px));max-width:none;height:min(680px,calc(100vh - 20px));height:min(680px,calc(100dvh - 20px));max-height:none;overflow:hidden}
+#deditor[open]{display:grid;grid-template:auto auto auto minmax(0,1fr) auto/minmax(0,1fr)}
+#vista{position:relative;height:clamp(130px,26vh,190px);overflow:hidden}
+#vista .bandas{position:absolute;inset:0}
+#espejo{position:relative;--g:clamp(78px,15vh,112px);height:100%;display:grid;place-content:center}
+#fapodo{padding:12px 14px 0}
+#pestanas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:12px 14px 0}
+#pestanas button{padding:0;font-size:14px;border-radius:10px}
+#pestanas [aria-pressed=true]{background:var(--ink);color:#fff}
+#piezas{overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px;padding:12px 14px;align-content:start;--g:44px}
+#piezas button{display:grid;place-content:center;padding:8px 4px 6px;min-height:78px}
+#piezas [aria-pressed=true]{background:var(--c2);box-shadow:inset 0 0 0 2px var(--ink)}
+#piezas :focus-visible{outline-offset:-4px}
+#cierre{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 14px 14px;border-top:2px solid var(--soft)}
+#cierre small{font-size:14px;color:var(--mid)}
+#cierre .main{min-width:130px;min-height:50px;margin-left:auto}
+@media(orientation:landscape) and (max-height:520px){
+ #deditor{width:min(760px,calc(100vw - 20px))}
+ #deditor[open]{grid-template:auto auto minmax(0,1fr) auto/200px minmax(0,1fr)}
+ #vista{grid-row:1/-1;height:100%}#fapodo{padding-top:10px}#pestanas{padding-top:8px}#cierre{padding-block:6px 8px}#espejo{--g:110px}
+}
+dialog ol{margin:0 0 16px;padding-left:1.3em;display:grid;gap:8px}
+@media(max-height:460px) and (orientation:landscape){
+ #bar{padding:4px 12px}#frase{font-size:clamp(19px,6.4vh,28px)}#bar button{min-height:40px}
+ #tray{padding:5px 12px 7px;gap:4px}
+ #tray.deb{grid-template-columns:minmax(0,1fr) auto;align-items:center;text-align:left;align-content:center;justify-items:start;gap:12px}
+ #tray.deb .fila{flex-wrap:nowrap}
+}
+@media(prefers-reduced-motion:reduce){*,.j.anda{animation:none!important;transition:none!important}#cuenta.pum{opacity:0}}
+</style>
+</head>
+<body>
+
+<section id="home">
+  <div id="poster">
+    <div class="bandas"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <header><h1>Espectro</h1><p>Sale una frase. Cada uno lanza su fantasma hasta donde se ubica. Después, a discutir.</p></header>
+    <div id="coro"></div>
+  </div>
+  <div id="panel">
+    <section>
+      <h2>Quiénes juegan</h2>
+      <form class="fila" id="fnombre"><input type="text" id="nombre" maxlength="12" placeholder="Nombre" aria-label="Nombre del jugador" autocomplete="off" enterkeyhint="done"><button>Agregar</button></form>
+      <div class="fila" id="nombres"></div>
+      <small id="nota"></small>
+    </section>
+    <section><h2>Modo</h2><div id="modos"></div></section>
+    <section><h2>Nivel</h2><div class="fila" id="niveles"></div><small>La partida empieza tranquila y va subiendo. Sin filtro trae religión, política, sexo y verdades del grupo.</small></section>
+    <section><h2>Cuántas frases</h2><div class="fila" id="cuantas"></div></section>
+    <details>
+      <summary>Más opciones</summary>
+      <div>
+        <section><h2>Temas</h2><div class="fila" id="temas"></div></section>
+        <section><h2>Tiempo para pensar</h2><div class="fila" id="pensar"></div></section>
+        <section><h2>Tiempo para defenderse</h2><div class="fila" id="defensa"></div></section>
+        <section><h2>Caras de los fantasmas</h2><div class="fila" id="caras"></div></section>
+        <section><h2>Sonido</h2><div class="fila" id="sonido"></div></section>
+        <section><h2>Frases del parche</h2>
+          <form class="fila" id="fmia"><input type="text" id="mia" maxlength="110" placeholder="Escribe una frase que los divida" aria-label="Frase propia" autocomplete="off"><button>Agregar</button></form>
+          <div id="mias"></div><small>Quedan guardadas en este celular y salen de primeras.</small></section>
+      </div>
+    </details>
+    <div id="pie"><button id="seguir" hidden>Seguir la partida</button><button id="ayuda">Cómo se juega</button><button class="main" id="jugar">Jugar</button></div>
+  </div>
+</section>
+
+<section id="game" hidden>
+  <div id="bar">
+    <div id="izq"><button id="salir">Salir</button><span id="ronda"></span></div>
+    <h2 id="frase" aria-live="polite"></h2>
+    <div id="der"><button id="grande" aria-label="Pantalla completa">Ampliar</button><button id="otra">Otra frase</button></div>
+  </div>
+  <div id="arena">
+    <div id="zonas" class="bandas"><i>Muy en desacuerdo</i><i>En desacuerdo</i><i>Un poco en desacuerdo</i><i>Un poco de acuerdo</i><i>De acuerdo</i><i>Muy de acuerdo</i><span class="punta-t i">Muy en desacuerdo</span><span class="punta-t d">Muy de acuerdo</span><div id="cuenta" class="lila"></div></div>
+    <div id="tray"></div>
+    <div id="capa"></div>
+  </div>
+</section>
+
+<section id="fin" hidden>
+  <header><div class="bandas"><i></i><i></i><i></i><i></i><i></i><i></i></div><div><h1 id="titular"></h1><div id="duo"></div></div></header>
+  <main>
+    <div id="premios"></div>
+    <div class="fila"><button class="main" id="revancha">Otra partida</button><button id="copiar">Copiar resultados</button><button id="volver">Cambiar jugadores o modo</button></div>
+    <section><h2>Frase por frase</h2><div id="recap"></div></section>
+  </main>
+</section>
+
+<dialog id="dayuda"><h2>Cómo se juega</h2>
+  <ol><li>Pongan el celular en la mesa. Acostado se ve más grande.</li><li>Lean la frase y piensen. Todavía no digan nada.</li><li>Con el “¡Ya!”, cada uno arrastra o lanza su fantasma. Pueden hacerlo todos al tiempo. Solo cuenta qué tan a la izquierda o a la derecha queda.</li><li>No hay punto neutro: la raya del medio obliga a escoger lado.</li><li>Los dos de las puntas se defienden. Si alguien cambia de opinión, mueve su fantasma y queda la huella de donde estaba.</li></ol>
+  <button class="main" data-cerrar>Entendido</button></dialog>
+<dialog id="deditor" aria-label="Cambiar el fantasma">
+  <div id="vista"><div class="bandas"><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="espejo"></div></div>
+  <form id="fapodo" class="fila"><input type="text" id="apodo" maxlength="12" aria-label="Nombre" autocomplete="off" enterkeyhint="done"><button type="button" id="dado">Al azar</button></form>
+  <div id="pestanas"></div>
+  <div id="piezas"></div>
+  <div id="cierre"><small id="gemelo"></small><button class="main" id="dlisto" data-cerrar>Listo</button></div>
+</dialog>
+<dialog id="dsalir"><h2>¿Salir de la partida?</h2><p style="margin-bottom:16px">Queda guardada en este celular y la pueden seguir después.</p>
+  <div class="fila"><button class="main" id="sisalir">Salir</button><button data-cerrar>Seguir jugando</button><button id="terminar">Terminar y ver resultados</button></div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const clamp=(a,v,b)=>Math.max(a,Math.min(b,v)), sum=a=>a.reduce((x,y)=>x+y,0);
+const mezcla=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[a[i],a[k]]=[a[k],a[i]]}return a};
+
+/* ---------- Frases: tema|nivel|texto. Nivel 1 para calentar, 2 polémica, 3 sin filtro ---------- */
+const FRASES=`
+amor|1|Se puede ser amigo de un ex.
+amor|1|El amor a primera vista es pura atracción.
+amor|1|En la primera cita paga el que invitó.
+amor|1|Existe una persona indicada para cada quien.
+amor|1|El físico importa más de lo que la gente admite.
+amor|2|Revisarle el celular a la pareja a veces se justifica.
+amor|2|Vivir juntos antes de casarse debería ser obligatorio.
+amor|2|Los celos, en poquita cantidad, son una muestra de amor.
+amor|2|Volver con un ex casi siempre es un error.
+amor|2|Si todos tus amigos odian a tu pareja, el problema es tu pareja.
+amor|2|El matrimonio es una tradición que ya no tiene sentido.
+amor|2|El amor no basta para que una relación funcione.
+amor|2|Hoy la gente se rinde muy rápido en las relaciones.
+amor|2|Las aplicaciones de citas dañaron la forma de enamorarse.
+amor|3|Una infidelidad se puede perdonar.
+amor|3|Coquetear por chat ya es ser infiel.
+amor|3|El que fue infiel una vez lo vuelve a ser.
+amor|3|Sin buen sexo no hay relación que aguante.
+amor|3|Una relación abierta puede ser más honesta que una cerrada.
+amor|3|No estamos hechos para estar con una sola persona toda la vida.
+amor|3|Con cuántas personas se ha acostado tu pareja sí importa.
+genero|1|Un hombre y una mujer pueden ser solo amigos.
+genero|1|Los hombres deberían llorar más.
+genero|1|El hombre debería dar el primer paso.
+genero|1|Hombres y mujeres se enamoran de forma distinta.
+genero|2|Hoy es más difícil ser mujer que ser hombre.
+genero|2|A los hombres solo los quieren si son exitosos.
+genero|2|El hombre debería ser el que provee en la casa.
+genero|2|El feminismo también les conviene a los hombres.
+genero|2|El feminismo de hoy ha ido demasiado lejos.
+genero|2|Un piropo en la calle siempre es acoso.
+genero|2|A muchos hombres les incomoda que su pareja gane más.
+genero|3|Si los hombres prestan servicio militar, las mujeres también deberían.
+genero|3|Cuando un hombre denuncia maltrato, nadie lo toma en serio.
+genero|3|La masculinidad tradicional hace más daño que bien.
+genero|3|Subir fotos con poca ropa hace que te respeten menos.
+plata|1|La plata sí compra la felicidad.
+plata|1|Es mejor un trabajo aburrido que pague bien que uno que te encante y pague mal.
+plata|1|Se aprende más trabajando que en la universidad.
+plata|1|El que gana más debería pagar más en la salida.
+plata|2|El éxito depende más de los contactos que del esfuerzo.
+plata|2|Los amigos deberían contarse cuánto gana cada uno.
+plata|2|En una pareja, la plata va en una sola cuenta.
+plata|2|Nadie se vuelve millonario siendo buena persona.
+plata|2|Los jóvenes de hoy no quieren trabajar duro.
+plata|2|La universidad ya no vale lo que cuesta.
+plata|3|El que es pobre es porque quiere.
+plata|3|No deberían existir los multimillonarios.
+plata|3|El que heredó una fortuna no puede hablar de esfuerzo.
+plata|3|Vender contenido íntimo es un trabajo como cualquier otro.
+plata|3|Casarse por plata es tan válido como casarse por amor.
+sociedad|1|Las redes sociales nos han hecho más infelices.
+sociedad|1|Los niños no deberían tener celular antes de los 14.
+sociedad|1|Las generaciones de antes eran más fuertes.
+sociedad|1|La belleza abre más puertas que la inteligencia.
+sociedad|2|Hoy la gente se ofende por todo.
+sociedad|2|Cancelar a alguien en redes casi nunca es justo.
+sociedad|2|Se puede disfrutar la música de un artista que es mala persona.
+sociedad|2|Votar debería ser obligatorio.
+sociedad|2|La inteligencia artificial nos va a quitar más de lo que nos va a dar.
+sociedad|2|Comer carne es difícil de justificar.
+sociedad|2|Se puede ser muy amigo de alguien que vota todo lo contrario.
+sociedad|2|Todos somos un poco racistas, aunque no lo admitamos.
+sociedad|3|El aborto es una decisión solo de la mujer.
+sociedad|3|Todas las drogas deberían ser legales.
+sociedad|3|La pena de muerte se justifica en algunos casos.
+sociedad|3|Cada persona debería poder decidir cuándo morir.
+sociedad|3|La cárcel no cambia a nadie.
+sociedad|3|La libertad de expresión incluye el derecho a ofender.
+fe|1|Todo pasa por algo.
+fe|1|El signo zodiacal sí dice algo de la gente.
+fe|1|El karma existe.
+fe|1|La gente no cambia.
+fe|2|Dios existe.
+fe|2|Hay algo después de la muerte.
+fe|2|Una mentira piadosa es mejor que una verdad que duele.
+fe|2|Los papás no deberían imponerles su religión a los hijos.
+fe|2|Casi todos creen en Dios por costumbre, no por convicción.
+fe|3|La religión ha hecho más daño que bien.
+fe|3|Si Dios existe, no se explica tanto sufrimiento.
+fe|3|Sin religión, la sociedad pierde sus valores.
+fe|3|El fin justifica los medios.
+fe|3|Casi todos harían algo ilegal si supieran que nadie se va a enterar.
+familia|1|Al hijo mayor le toca más duro.
+familia|1|Los hijos únicos salen más consentidos.
+familia|1|Los papás siempre tienen un hijo preferido.
+familia|2|A la familia se le perdona todo.
+familia|2|Mucha gente tiene hijos más por presión que por ganas.
+familia|2|Una palmada a tiempo educa.
+familia|2|Vivir con los papás después de los 30 está mal.
+familia|2|Una vida sin hijos puede ser igual de completa.
+familia|3|Los hijos tienen la obligación de mantener a los papás cuando estén viejos.
+familia|3|Está bien dejar de hablarle a un familiar para siempre.
+familia|3|Hay gente que no debería tener hijos.
+familia|3|Tener hijos hoy es un acto egoísta.
+familia|3|Quedarse con alguien por los hijos es un error.
+colombia|1|Los colombianos somos más chismosos que amables.
+colombia|1|Llegar una hora tarde es una falta de respeto, así sea en Colombia.
+colombia|1|El que puede irse del país debería irse.
+colombia|2|Ser “vivo” es ser tramposo, pero con buena fama.
+colombia|2|En Colombia importa más el apellido que el talento.
+colombia|2|Preguntar en qué colegio estudiaste es puro clasismo.
+colombia|2|Las series de narcos le hacen daño al país.
+colombia|2|Los que más critican al país son los que ya se fueron.
+colombia|3|Si te roban por dar papaya, en parte es culpa tuya.
+colombia|3|Todos los que se quejan de la corrupción también han hecho trampa.
+colombia|3|La justicia por mano propia a veces se entiende.
+colombia|3|Legalizar la cocaína acabaría con el narcotráfico.
+colombia|3|Para que haya paz, hay que perdonar cosas imperdonables.
+parche|1|Cancelar un plan el mismo día es una falta de respeto.
+parche|1|Dejar en visto es peor que decir que no.
+parche|1|El amigo que solo aparece cuando necesita algo no es amigo.
+parche|1|Este grupo no sobreviviría a un viaje de dos semanas.
+parche|2|En este grupo todos hemos hablado mal de otro del grupo.
+parche|2|Las amistades del colegio duran más por costumbre que por cariño.
+parche|2|Prestarle plata a un amigo es perder el amigo o la plata.
+parche|2|Un buen amigo te dice que tu pareja no te conviene.
+parche|2|En este grupo unos dan más de lo que reciben.
+parche|2|Perder a un amigo duele más que terminar con una pareja.
+parche|3|Si un amigo está siendo infiel, hay que contarle a la pareja.
+parche|3|Meterse con el ex de un amigo es traición, así hayan pasado diez años.
+parche|3|Hay alguien aquí a quien no le confiaría un secreto.
+parche|3|Si nos conociéramos hoy, no todos seríamos amigos.
+parche|3|Alguien de este grupo aparenta una vida que no tiene.
+yo|1|Soy buena persona.
+yo|1|Soy más inteligente que el promedio.
+yo|1|Estoy donde imaginé que estaría a esta edad.
+yo|1|Me importa mucho lo que los demás piensen de mí.
+yo|1|Podría pasar un mes sin redes sociales.
+yo|1|Soy la persona más divertida de este grupo.
+yo|1|Cantaría en público sin una gota de trago.
+yo|1|Se me da mejor la amistad que el amor.
+yo|2|Me cuesta pedir perdón, aunque sepa que la embarré.
+yo|2|Si encuentro el celular de mi pareja desbloqueado, lo miro.
+yo|2|Si mi ex me escribe a las 2 a.m., contesto.
+yo|2|Preferiría saber la fecha en la que me voy a morir.
+yo|2|He fingido ser alguien que no soy para caer bien.
+yo|2|Si fuera gratis, me cambiaría algo del cuerpo.
+yo|2|Me da miedo quedarme sin pareja.
+yo|2|Si pudiera, renunciaría mañana.
+yo|2|Me parezco a mis papás más de lo que quisiera.
+yo|2|Prefiero que me respeten a que me quieran.
+yo|2|He inventado una enfermedad para no ir a un plan de este grupo.
+yo|3|Yo perdonaría una infidelidad.
+yo|3|Me casaría sin amor si hubiera mucha plata.
+yo|3|Este mes le mentí a alguien de este grupo.
+yo|3|Alguna vez me ha gustado alguien de este grupo.
+yo|3|Si toca escoger entre mi pareja y mis amigos, gana mi pareja.
+yo|3|Traté mal a alguien y nunca le pedí perdón.
+yo|3|Le tengo envidia a alguien de este grupo.
+yo|3|He estado con alguien solo por no quedarme sin nadie.
+yo|3|Hay algo importante de mí que este grupo no sabe.
+`.trim().split('\n').map(l=>{const [c,n,t]=l.split('|');return {c,n:+n,t}});
+const TEMAS={amor:'Amor',genero:'Hombres y mujeres',plata:'Plata y trabajo',sociedad:'Sociedad',fe:'Fe y moral',familia:'Familia',colombia:'Colombia',parche:'El parche',yo:'Sobre mí'};
+const NIVEL={1:'Para calentar',2:'Polémicas',3:'Sin filtro'};
+const ZONA=['Muy en desacuerdo','En desacuerdo','Un poco en desacuerdo','Un poco de acuerdo','De acuerdo','Muy de acuerdo'];
+const MODO={
+ juntos:['Todos a la vez','Todos arrastran con el “¡Ya!”. El mejor para 3 a 6 personas.'],
+ tapado:['Tapado','Uno por uno y en secreto. Se revelan todos juntos. Mejor si son más de 6.'],
+ conozco:['Te conozco','Uno responde en secreto sobre sí mismo y los demás adivinan dónde se puso. Da puntos.']};
+
+/* ---------- Fantasma por piezas. Lo guardado usa la posición en cada lista: agregar piezas solo al final ---------- */
+const K='stroke="#21133a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"', KF='fill="none" '+K;
+const ojos2=(f)=>f(21)+f(39), flor=(x,y,c,e=1)=>`<g transform="translate(${x} ${y}) scale(${e})"><g fill="${c}" ${K}><circle cy="-7" r="4"/><circle cx="7" cy="-2" r="4"/><circle cx="4" cy="6" r="4"/><circle cx="-4" cy="6" r="4"/><circle cx="-7" cy="-2" r="4"/></g><circle r="4" fill="#ffcf4d" ${K}/></g>`;
+const PIEZAS={
+ c:['Color',[ // nombre, cuerpo, sombra, color de ojos y boca
+  ['Blanco','#fff','#ddd3ee'],['Rosado','#ffc2dc','#f096bd'],['Lila','#d9c4ff','#b597ee'],['Cielo','#c5e6ff','#94c4ec'],['Verde limón','#d2f08f','#a6cf5a'],
+  ['Amarillo','#fff2a3','#e8d060'],['Durazno','#ffd2b0','#f2ab7c'],['Coral','#ff9c8a','#ec6f5c'],['Gris','#c9c5d3','#a39db3'],['Noche','#46346e','#33235a','#fff']]],
+ h:['Cabeza',[['Nada',''],
+  ['Sombrero vueltiao',`<path d="M8 15q22-11 44 0q-22 8-44 0z" fill="#f6e3b4" ${K}/><path d="M19 13q1-13 11-13t11 13q-11 4-22 0z" fill="#f6e3b4" ${K}/><path d="M19.500 9.500q10.500 4 21 0" ${KF}/>`],
+  ['Gorra',`<path d="M13 14q3-13 17-13t17 13z" fill="#ff5b45" ${K}/><path d="M44 14h13q-3-6-13-5z" fill="#ff5b45" ${K}/>`],
+  ['Moño',`<path d="M30 7L16 0v14zM30 7L44 0v14z" fill="#ff86b3" ${K}/><circle cx="30" cy="7" r="3.500" fill="#ff86b3" ${K}/>`],
+  ['Corona',`<path d="M16 12V-3l7 6 7-8 7 8 7-6v15q-14 5-28 0z" fill="#ffcf4d" ${K}/>`],
+  ['Audífonos',`<path d="M9 28Q8 0 30 0t21 28" fill="none" stroke="#21133a" stroke-width="5"/><rect x="4" y="23" width="9" height="14" rx="4" fill="#4dbbea" ${K}/><rect x="47" y="23" width="9" height="14" rx="4" fill="#4dbbea" ${K}/>`],
+  ['Flor',flor(42,11,'#ff86b3')],
+  ['Antenas',`<path d="M22 5Q20-4 14-7M38 5q2-9 8-12" ${KF}/><circle cx="13" cy="-8" r="4" fill="#8fe0d8" ${K}/><circle cx="47" cy="-8" r="4" fill="#8fe0d8" ${K}/>`],
+  ['Gorro de fiesta',`<path d="M18 10L30-12l12 22q-12 4-24 0z" fill="#6a92ff" ${K}/><circle cx="30" cy="-11" r="4" fill="#ffcf4d" ${K}/><path d="M24 1l11 5" stroke="#fff" stroke-width="3"/>`],
+  ['Cachos',`<path d="M12 15Q6 4 11-6q3 9 13 12zM48 15Q54 4 49-6q-3 9-13 12z" fill="#ff5b45" ${K}/>`],
+  ['Aureola',`<ellipse cx="30" cy="-6" rx="15" ry="5" fill="none" stroke="#21133a" stroke-width="7"/><ellipse cx="30" cy="-6" rx="15" ry="5" fill="none" stroke="#ffcf4d" stroke-width="3"/>`],
+  ['Gorro de lana',`<path d="M12 13Q13-6 30-6t18 19z" fill="#4dbbea" ${K}/><rect x="9" y="9" width="42" height="9" rx="4.500" fill="#fff" ${K}/><circle cx="30" cy="-8" r="5" fill="#fff" ${K}/>`],
+  ['Sombrero de copa',`<path d="M18 9L16-12h28L42 9z" fill="#46346e" ${K}/><path d="M17.500 3h25l-.6 6H18z" fill="#ff5b45" ${K}/><path d="M9 10h42" stroke="#21133a" stroke-width="6" stroke-linecap="round"/>`],
+  ['Orejas de gato',`<path d="M9 18L9-5l15 10zM51 18L51-5 36 5z" fill="#ff9548" ${K}/><path d="M13 8V1l6 4zM47 8V1l-6 4z" fill="#ff86b3"/>`],
+  ['Cresta',`<path d="M15 11L13-3l8 5 2-11 7 8 7-8 2 11 8-5-2 14Q30 0 15 11z" fill="#ff86b3" ${K}/>`]]],
+ o:['Ojos',[
+  ['Normales',t=>ojos2(x=>`<ellipse cx="${x}" cy="30" rx="3.400" ry="5" fill="${t}"/>`)],
+  ['Felices',t=>ojos2(x=>`<path d="M${x-5} 32q5-8 10 0" fill="none" stroke="${t}" stroke-width="3" stroke-linecap="round"/>`)],
+  ['Con sueño',t=>ojos2(x=>`<path d="M${x-5} 29q5 6 10 0" fill="none" stroke="${t}" stroke-width="3" stroke-linecap="round"/>`)],
+  ['Con amor',()=>ojos2(x=>`<path d="M${x} 36q-8-6-6-10 3-4 6 0 3-4 6 0 2 4-6 10z" fill="#ff3d6e" stroke="#21133a" stroke-width="1.600" stroke-linejoin="round"/>`)],
+  ['Bravos',t=>ojos2(x=>`<ellipse cx="${x}" cy="32" rx="3.400" ry="4.200" fill="${t}"/>`)+`<path d="M15 23l10 4M45 23l-10 4" stroke="${t}" stroke-width="3" stroke-linecap="round"/>`],
+  ['Guiño',t=>`<ellipse cx="21" cy="30" rx="3.400" ry="5" fill="${t}"/><path d="M34 31q5-6 10 0" fill="none" stroke="${t}" stroke-width="3" stroke-linecap="round"/>`],
+  ['Saltones',()=>ojos2(x=>`<circle cx="${x}" cy="29" r="7" fill="#fff" ${K}/><circle cx="${x+1}" cy="30" r="2.800" fill="#21133a"/>`)],
+  ['Un solo ojo',()=>`<circle cx="30" cy="28" r="9.500" fill="#fff" ${K}/><circle cx="30" cy="29" r="5" fill="#4dbbea"/><circle cx="30" cy="29" r="2.600" fill="#21133a"/>`],
+  ['Mareados',t=>ojos2(x=>`<path d="M${x-4} 26l8 8M${x+4} 26l-8 8" stroke="${t}" stroke-width="3" stroke-linecap="round"/>`)],
+  ['Estrellas',()=>ojos2(x=>`<path d="M${x} 22l2.300 5 5.400.6-4 3.700 1.100 5.400-4.800-2.700-4.800 2.700 1.100-5.400-4-3.700 5.400-.6z" fill="#ffcf4d" stroke="#21133a" stroke-width="1.800" stroke-linejoin="round"/>`)]]],
+ b:['Boca',[
+  ['Sonrisa',t=>`<path d="M25 41q5 5 10 0" fill="none" stroke="${t}" stroke-width="2.600" stroke-linecap="round"/>`],
+  ['¡Oh!',t=>`<ellipse cx="30" cy="43" rx="4" ry="5" fill="${t}"/>`],
+  ['Carcajada',()=>`<path d="M21 39h18q0 11-9 11t-9-11z" fill="#21133a" ${K}/><path d="M25 47q5-4 10 0-5 4-10 0z" fill="#ff5b78"/>`],
+  ['Triste',t=>`<path d="M25 45q5-6 10 0" fill="none" stroke="${t}" stroke-width="2.600" stroke-linecap="round"/>`],
+  ['Seria',t=>`<path d="M25 43h10" stroke="${t}" stroke-width="2.800" stroke-linecap="round"/>`],
+  ['Lengua',t=>`<path d="M29 42v5q0 4 3.500 4t3.500-4v-5z" fill="#ff5b78" stroke="#21133a" stroke-width="1.800"/><path d="M23 41q7 3 14 0" fill="none" stroke="${t}" stroke-width="2.800" stroke-linecap="round"/>`],
+  ['Colmillos',t=>`<path d="M25 42v5l4-4.500zM35 42v5l-4-4.500z" fill="#fff" stroke="${t}" stroke-width="1.500" stroke-linejoin="round"/><path d="M22 41q8 3 16 0" fill="none" stroke="${t}" stroke-width="2.600" stroke-linecap="round"/>`],
+  ['Dudosa',t=>`<path d="M22 44q3-5 6-1t5-1 5-1" fill="none" stroke="${t}" stroke-width="2.600" stroke-linecap="round"/>`]]],
+ f:['Cara',[['Nada',''],
+  ['Gafas oscuras',`<path d="M13 25h15v5q0 6-7 6t-8-6zM32 25h15v5q0 6-8 6t-7-6zM28 27h4" fill="#21133a" ${K}/><path d="M17 28l4 4M36 28l4 4" stroke="#fff" stroke-width="2"/>`],
+  ['Bigote',`<path d="M30 39q-4-5-9-1-3 2-6 0 2 7 9 6 4 0 6-3 2 3 6 3 7 1 9-6-3 2-6 0-5-4-9 1z" fill="#8a4a2b" ${K}/>`],
+  ['Parche',`<path d="M8 20L52 14" ${K}/><path d="M31 20h14v7q-1 7-7 7t-7-7z" fill="#21133a" ${K}/>`],
+  ['Gafas redondas',`<circle cx="20" cy="30" r="8" fill="#ffffff55" ${K}/><circle cx="40" cy="30" r="8" fill="#ffffff55" ${K}/><path d="M28 29q2-2 4 0" ${KF}/>`],
+  ['Barba',`<path d="M10 36q4 4 11 1 9-4 18 0 7 3 11-1-1 21-20 21T10 36z" fill="#8a4a2b" ${K}/><path d="M25 44q5 4 10 0" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/>`],
+  ['Nariz de payaso',`<circle cx="30" cy="35" r="5" fill="#ff5b45" ${K}/><path d="M28 33l1-1" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`],
+  ['Cachetes',`<ellipse cx="14" cy="38" rx="4.500" ry="3" fill="#ff6f9c"/><ellipse cx="46" cy="38" rx="4.500" ry="3" fill="#ff6f9c"/>`],
+  ['Curita',`<g transform="rotate(-28 41 19)"><rect x="33" y="15.500" width="16" height="7" rx="3.500" fill="#f6c79a" stroke="#21133a" stroke-width="2"/><path d="M39 19h.1M43 19h.1" stroke="#21133a" stroke-width="2" stroke-linecap="round"/></g>`]]],
+ k:['Cuello',[['Nada',''],
+  ['Bufanda',`<path d="M9 48q21 9 42 0v7q-21 9-42 0z" fill="#ff9548" ${K}/><path d="M39 56l2 12 8-2-3-12z" fill="#ff9548" ${K}/>`],
+  ['Corbatín',`<path d="M30 54l-11-6v12zM30 54l11-6v12z" fill="#ff5b45" ${K}/><circle cx="30" cy="54" r="3" fill="#ff5b45" ${K}/>`],
+  ['Corbata',`<path d="M26 49h8l-2 5 4 11-6 5-6-5 4-11z" fill="#6a92ff" ${K}/>`],
+  ['Cadena',`<path d="M12 48q18 14 36 0" fill="none" stroke="#21133a" stroke-width="5"/><path d="M12 48q18 14 36 0" fill="none" stroke="#ffcf4d" stroke-width="2.400" stroke-dasharray="3 2"/><circle cx="30" cy="60" r="5" fill="#ffcf4d" ${K}/>`],
+  ['Ruana',`<path d="M8 47q22 7 44 0l7 18q-29 8-58 0z" fill="#c9824a" ${K}/><path d="M5.500 54q24.500 8 49 0M3.500 60q26.500 7.500 53 0" fill="none" stroke="#f6e3b4" stroke-width="2.800"/>`],
+  ['Tricolor',`<path d="M6 48q24 6 48 0v16q-24 6-48 0z" fill="#ffcf4d" ${K}/><path d="M7.300 57.500q22.700 5.500 45.400 0" fill="none" stroke="#3d6ff0" stroke-width="4"/><path d="M7.300 62q22.700 5.500 45.400 0" fill="none" stroke="#ff5b45" stroke-width="3.500"/>`],
+  ['Collar de flores',[[13,49,'#ff86b3'],[24,54,'#ff9548'],[36,54,'#fff'],[47,49,'#4dbbea']].map(a=>flor(...a,.55)).join('')]]]};
+const base={c:0,h:0,o:0,b:0,f:0,k:0};
+const PRE=[{h:1},{f:1,b:1},{h:2},{h:3,b:1},{h:4},{h:5},{f:2},{k:1},{h:6},{h:7},{f:3},{h:8}].map(x=>({...base,...x})); // looks de entrada
+const fant=v=>{v={...base,...v};const g=k=>PIEZAS[k][1][v[k]]||PIEZAS[k][1][0],[,cu,so,t='#21133a']=g('c');
+ return `<span class="f"><svg viewBox="-2 -16 64 90" aria-hidden="true"><path d="M6 66V29Q6 4 30 4t24 25v37q0 6-5 3l-4-4q-3-2-6 1l-4 4q-3 2-6 0l-4-4q-3-3-6 0l-4 3q-9 5-9-3z" fill="${cu}" ${K}/><path d="M45 11q6 7 6 18v36q-3 1-6-1z" fill="${so}"/>${g('k')[1]}${g('o')[1](t)}${g('b')[1](t)}${g('f')[1]}${g('h')[1]}</svg></span>`};
+const pasa=l=>l.map(({a,...p})=>({...p,v:p.v||PRE[(a||0)%12]})); // convierte partidas guardadas con la versión anterior
+
+/* ---------- Estado ---------- */
+const lee=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, guarda=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const EJ=['Ana','Pipe','Sara','Juan'];
+let C=Object.assign({looks:{},jug:EJ.map((n,a)=>({n,a})),ej:true,modo:'juntos',niv:[1,2,3],tot:8,temas:Object.keys(TEMAS),pensar:6,defensa:30,son:true,gestos:true,mias:[],vistas:[]},lee('espectro-cfg',{}));
+C.jug=pasa(C.jug);
+if(C.mazo!==2){C.mazo=2;C.niv=[1,2,3];C.temas=Object.keys(TEMAS)} // mazo nuevo: temas y niveles cambiaron
+let S=null, reloj=0;const D=new Map();
+const cfg=()=>guarda('espectro-cfg',C), salva=()=>guarda('espectro-partida',S);
+
+/* ---------- Sonido ---------- */
+let ac;
+const nota=(f,t=.12,tipo='triangle',d=0)=>{if(!C.son)return;try{ac??=new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),z=ac.currentTime+d;o.type=tipo;o.frequency.setValueAtTime(f,z);g.gain.setValueAtTime(.16,z);g.gain.exponentialRampToValueAtTime(.001,z+t);o.connect(g).connect(ac.destination);o.start(z);o.stop(z+t)}catch{}};
+const acorde=(...f)=>f.forEach((x,i)=>nota(x,.25,'triangle',i*.09));
+
+/* ---------- Inicio ---------- */
+const ver=s=>{for(const x of['home','game','fin'])$(x).hidden=x!==s;scrollTo(0,0)};
+const disponibles=()=>[...C.mias.map(t=>({c:'mia',n:1,t})).filter(()=>C.modo!=='conozco'),...FRASES.filter(f=>C.niv.includes(f.n)&&(C.modo==='conozco'?f.c==='yo':C.temas.includes(f.c)))];
+const ops=(id,tipo,lista,marcado)=>$(id).innerHTML=lista.map(([v,t,d])=>`<label class="op"><input type="${tipo}" name="${id}" id="${id}-${v}" value="${v}" ${marcado(v)?'checked':''}><span>${d?`<b>${t}</b>${d}`:t}</span></label>`).join('');
+function inicio(){
+ const min=C.modo==='conozco'?3:2, n=C.jug.length, d=disponibles().length;
+ $('coro').innerHTML=C.jug.map((p,i)=>`<button data-e="${i}" aria-label="Cambiar el fantasma de ${esc(p.n)}" style="position:absolute;width:var(--g);--g:${n>8?40:n>5?52:66}px;left:${(i+.5)/n*100}%;bottom:${[14,44,22,56][i%4]}px;transform:translateX(-50%)">${fant(p.v)}<span class="tag">${esc(p.n)}</span></button>`).join('');
+ $('nombres').innerHTML=C.jug.map((p,i)=>`<span class="ficha"><button data-e="${i}" aria-label="Cambiar el fantasma de ${esc(p.n)}">${fant(p.v)}${esc(p.n)}</button><button class="x" data-q="${i}" aria-label="Quitar a ${esc(p.n)}">×</button></span>`).join('');
+ $('nota').textContent=C.ej?'Toca un fantasma para cambiarlo. Estos son de ejemplo: se borran al agregar el primer nombre.':n>6&&C.modo==='juntos'?'Con más de 6 las manos se estorban. Prueben el modo Tapado.':n>=12?'Máximo 12 personas.':'Toca un fantasma para cambiarlo.';
+ $('mias').innerHTML=C.mias.map((t,i)=>`<button data-m="${i}" aria-label="Quitar frase"><span>${esc(t)}</span><span class="x">×</span></button>`).join('');
+ $('jugar').disabled=n<min||!d;
+ $('jugar').textContent=n<min?`Faltan ${min-n} para jugar`:!d?'Escojan nivel y tema':'Jugar';
+ $('seguir').hidden=!lee('espectro-partida',null);
+}
+function opciones(){
+ ops('modos','radio',Object.entries(MODO).map(([k,[t,d]])=>[k,t,d]),v=>v===C.modo);
+ ops('niveles','checkbox',Object.entries(NIVEL),v=>C.niv.includes(+v));
+ ops('cuantas','radio',[[5,'5'],[8,'8'],[12,'12'],[20,'20']],v=>v===C.tot);
+ ops('temas','checkbox',Object.entries(TEMAS),v=>C.temas.includes(v));
+ ops('pensar','radio',[[3,'3 s'],[6,'6 s'],[10,'10 s']],v=>v===C.pensar);
+ ops('defensa','radio',[[20,'20 s'],[30,'30 s'],[60,'1 min']],v=>v===C.defensa);
+ ops('caras','radio',[[1,'Cambian solas'],[0,'Siempre la mía']],v=>!!v===C.gestos);
+ ops('sonido','radio',[[1,'Con sonido'],[0,'Sin sonido']],v=>!!v===C.son);
+}
+$('panel').addEventListener('change',e=>{const {name:n,value:v}=e.target,m=()=>[...document.querySelectorAll(`[name=${n}]:checked`)].map(x=>x.value);
+ if(n==='modos')C.modo=v;else if(n==='niveles')C.niv=m().map(Number);else if(n==='temas')C.temas=m();else if(n==='cuantas')C.tot=+v;else if(n==='pensar')C.pensar=+v;else if(n==='defensa')C.defensa=+v;else if(n==='caras')C.gestos=v==='1';else if(n==='sonido')C.son=v==='1';else return;
+ cfg();inicio()});
+$('fnombre').onsubmit=e=>{e.preventDefault();const n=$('nombre').value.trim();if(!n)return;if(C.ej){C.jug=C.jug.filter(p=>p.mio);C.ej=false}
+ if(C.jug.length<12&&!C.jug.some(p=>p.n.toLowerCase()===n.toLowerCase()))C.jug.push({n,v:C.looks[n.toLowerCase()]||PRE.find(x=>!C.jug.some(p=>igual(p.v,x)))||azar()});
+ $('nombre').value='';cfg();inicio()};
+$('nombres').onclick=e=>{const b=e.target.closest('[data-q]'),d=e.target.closest('[data-e]');if(d)edita(+d.dataset.e);if(b){C.jug.splice(+b.dataset.q,1);C.ej=false;cfg();inicio()}};
+$('coro').onclick=e=>{const d=e.target.closest('[data-e]');if(d)edita(+d.dataset.e)};
+
+/* ---------- Editor del fantasma: cada cambio se guarda de una, y el look se recuerda por nombre ---------- */
+const igual=(a,b)=>Object.keys(base).every(k=>(a[k]||0)===(b[k]||0));
+const azar=()=>Object.fromEntries(Object.entries(PIEZAS).map(([k,[,l]])=>[k,'fk'.includes(k)&&Math.random()<.5?0:Math.floor(Math.random()*l.length)]));
+let E=0,pes='c';
+function edita(i){E=i;$('apodo').value=C.jug[i].n;dibuja();$('deditor').showModal();$('dlisto').focus()}
+function dibuja(){const p=C.jug[E],otro=C.jug.find((q,i)=>i!==E&&igual(q.v,p.v));
+ $('espejo').innerHTML=fant(p.v);$('gemelo').textContent=otro?`Está igual al de ${otro.n}.`:'';
+ $('pestanas').innerHTML=Object.entries(PIEZAS).map(([k,[t]])=>`<button data-k="${k}" aria-pressed="${k===pes}">${t}</button>`).join('');
+ $('piezas').innerHTML=PIEZAS[pes][1].map((x,i)=>`<button data-p="${i}" aria-pressed="${i===(p.v[pes]||0)}" aria-label="${x[0]}" title="${x[0]}">${fant({...p.v,[pes]:i})}</button>`).join('')}
+function cambia(v){const p=C.jug[E];p.v={...p.v,...v};p.mio=true;C.looks[p.n.toLowerCase()]=p.v;nota(520,.08);cfg();dibuja();inicio()}
+$('pestanas').onclick=e=>{const b=e.target.closest('[data-k]');if(b){pes=b.dataset.k;dibuja();$('piezas').scrollTop=0;$('pestanas').querySelector(`[data-k=${pes}]`).focus()}};
+$('piezas').onclick=e=>{const b=e.target.closest('[data-p]');if(b){const y=$('piezas').scrollTop;cambia({[pes]:+b.dataset.p});$('piezas').scrollTop=y;$('piezas').querySelector(`[data-p="${b.dataset.p}"]`).focus({preventScroll:true})}};
+$('dado').onclick=()=>cambia(azar());
+$('apodo').onchange=()=>{const p=C.jug[E],n=$('apodo').value.trim();if(n&&!C.jug.some((q,i)=>i!==E&&q.n.toLowerCase()===n.toLowerCase())){p.n=n;cambia({})}else $('apodo').value=p.n};
+$('fapodo').onsubmit=e=>{e.preventDefault();$('apodo').blur()};
+$('fmia').onsubmit=e=>{e.preventDefault();const t=$('mia').value.trim();if(t&&!C.mias.includes(t))C.mias.push(t);$('mia').value='';cfg();inicio()};
+$('mias').onclick=e=>{const b=e.target.closest('[data-m]');if(b){C.mias.splice(+b.dataset.m,1);cfg();inicio()}};
+$('ayuda').onclick=()=>$('dayuda').showModal();
+document.querySelectorAll('[data-cerrar]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+
+/* ---------- Partida ---------- */
+function nueva(){
+ const d=disponibles(), v=new Set(C.vistas), propias=d.filter(f=>f.c==='mia'), resto=d.filter(f=>f.c!=='mia');
+ const orden=[...mezcla(propias.filter(f=>!v.has(f.t))),...mezcla(resto.filter(f=>!v.has(f.t))),...mezcla(d.filter(f=>v.has(f.t)))];
+ const tot=Math.min(C.tot,orden.length), van=orden.slice(0,tot).sort((a,b)=>a.n-b.n);
+ S={modo:C.modo,jug:C.jug.map(p=>({...p})),tot,r:0,mazo:van,extra:orden.slice(tot),log:[],heroes:mezcla(C.jug.map((_,i)=>i))};
+ monta();ronda();
+}
+function monta(){ // crea los fantasmas de la partida
+ ver('game');
+ $('capa').innerHTML=S.jug.map((p,i)=>`<div class="rastro" id="r${i}" hidden></div><div class="antes" id="a${i}" hidden>${fant(p.v)}</div>`).join('')+S.jug.map((p,i)=>`<button class="j" id="j${i}" data-i="${i}" aria-label="${esc(p.n)}"><span class="dice"></span>${fant(p.v)}<span class="tag">${esc(p.n)}</span></button>`).join('');
+}
+function ronda(){
+ S.f=S.mazo[S.r];S.pos=S.jug.map(()=>null);S.ini=null;S.voto=0;S.k=0;S.t=0;S.puntas=null;S.hero=null;S.conv={};S.ult=null;FX.clear();
+ if(S.modo==='tapado'){S.orden=mezcla(S.jug.map((_,i)=>i));S.turno=0;fase('turno')}
+ else if(S.modo==='conozco'){S.hero=S.heroes[S.r%S.heroes.length];fase('hero')}
+ else fase('piensa');
+}
+function fase(f){
+ S.fase=f;clearInterval(reloj);const c=$('cuenta');c.className='lila';c.textContent='';
+ $('frase').textContent=S.f.t;$('ronda').textContent=`${S.r+1} de ${S.tot}`;
+ $('otra').hidden=!S.extra.length||!['piensa','hero','turno','pon'].includes(f)||S.pos.some(Boolean);
+ if(f==='piensa'){let n=C.pensar;c.textContent=n;reloj=setInterval(()=>{n--;if(n>0){c.textContent=n;if(n<4)nota(440)}else{fase('pon');aviso('¡Ya!');acorde(660,880)}},1000)}
+ if(f==='debate'){S.ini=S.pos.map(p=>({...p}));const o=S.pos.map((p,i)=>[p.v,i]).sort((a,b)=>a[0]-b[0]),dif=o.at(-1)[0]-o[0][0];
+  S.puntas=dif<.25?[Math.floor(Math.random()*S.jug.length)]:mezcla([o[0][1],o.at(-1)[1]]);S.junto=dif<.25;acorde(392,523,659)}
+ if(f==='revela'){S.puntos=S.pos.map((p,i)=>{if(i===S.hero)return null;const d=Math.abs(p.v-S.pos[S.hero].v);return d<=.08?3:d<=.17?2:d<=.27?1:0});acorde(392,523,784)}
+ bandeja();pinta(true);salva();
+}
+const aviso=t=>{const c=$('cuenta');c.className='lila';void c.offsetWidth;c.textContent=t;c.className='lila t pum'};
+const N=i=>`<b>${esc(S.jug[i].n)}</b>`, activo=()=>S.fase==='turno'?S.orden[S.turno]:S.fase==='hero'?S.hero:null;
+const puede=i=>S.fase==='pon'?i!==S.hero:S.fase==='debate'?true:activo()===i;
+const faltan=()=>S.pos.filter((p,i)=>!p&&i!==S.hero).length;
+function bandeja(){
+ const t=$('tray'),a=activo();t.className='';let h='';
+ if(S.fase==='piensa')h='<p>Piensen, pero no digan nada todavía.</p>';
+ if(a!==null){const pr=S.fase==='hero'?`Turno de ${N(a)}: responde la verdad sobre ti.`:`Turno de ${N(a)}.`;
+  if(S.pos[a]){t.className='c';h=`<p>${N(a)}, ¿seguro? Todavía lo puedes mover.</p><button class="main" id="ok">Esconder y seguir</button>`}else h=`<p>${pr} Los demás, miren para otro lado.</p>`}
+ if(S.fase==='pon'){const q=faltan();
+  if(!q){t.className='c';h=`<button class="main" id="ok">${S.hero===null?'Listo, a discutir':'Revelar a '+esc(S.jug[S.hero].n)}</button>`}
+  else h=S.hero===null?'<p>Arrastren o lancen su fantasma.</p>':`<p>¿Dónde se puso ${N(S.hero)}? Adivinen todos.</p>`}
+ if(S.fase==='debate'){t.className='c deb';const [x,y]=S.puntas,w=S.puntas[S.k],mov=S.pos.some((p,i)=>Math.abs(p.v-S.ini[i].v)>.02);
+  const txt=S.ult?`${N(S.ult[0])} convenció a ${N(S.ult[1])}.`:S.t>0?`Habla ${N(w)}. Los demás escuchan.`:w===undefined?(mov?'Alguien cambió de opinión. ¿Quién más se mueve?':'¿Alguien cambió de opinión? Mueva su fantasma.'):S.junto?`Piensan casi igual. A ${N(x)} le toca defender el lado contrario.`:S.k?`Ahora ${N(y)}.`:`${N(x)} y ${N(y)} quedaron en las puntas. Empieza ${N(x)}.`;
+  h=`<p>${txt}</p><div class="fila">${w!==undefined?`<button id="habla">${S.t>0?`${S.t} s · terminar`:`${C.defensa} s para ${esc(S.jug[w].n)}`}</button>`:''}<button data-v="1" class="${S.voto===1?'on':''}" aria-pressed="${S.voto===1}">Buena</button><button data-v="-1" class="${S.voto===-1?'on':''}" aria-pressed="${S.voto===-1}">Floja</button><button class="main" id="ok">${S.r+1<S.tot?'Siguiente':'Ver resultados'}</button></div>`}
+ if(S.fase==='revela'){t.className='c deb';const g=S.puntos.map((p,i)=>[p,i]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]);
+  h=`<p>${g.length?g.map(([p,i])=>`${N(i)} +${p}`).join(' · ')+'.':`Nadie conoce a ${N(S.hero)}.`} ${N(S.hero)}, explícate.</p><div class="fila"><button data-v="1" class="${S.voto===1?'on':''}">Buena</button><button data-v="-1" class="${S.voto===-1?'on':''}">Floja</button><button class="main" id="ok">${S.r+1<S.tot?'Siguiente':'Ver resultados'}</button></div>`}
+ t.innerHTML=h;
+}
+$('tray').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.v){S.voto=S.voto===+b.dataset.v?0:+b.dataset.v;bandeja();salva();return}
+ if(b.id==='habla'){if(S.t>0)return callar();S.t=C.defensa;S.ult=null;bandeja();pinta();clearInterval(reloj);reloj=setInterval(()=>{S.t--;if(S.t<=0)callar();else{if(S.t<4)nota(440);const h=$('habla');if(h)h.textContent=`${S.t} s · terminar`;gestos()}},1000);return}
+ if(b.id!=='ok')return;
+ if(S.fase==='turno'){S.turno++;S.turno<S.orden.length?fase('turno'):(acomoda(),fase('debate'),salen(),momento(S.jug.map((_,i)=>i),'susto',1600))}
+ else if(S.fase==='hero'){fase('pon');aviso('¡Adivinen!')}
+ else if(S.fase==='pon'){acomoda();if(S.hero===null)fase('debate');else{fase('revela');salen([S.hero]);momento(S.jug.map((_,i)=>i),'susto',1500)}}
+ else cierra();
+};
+function callar(){clearInterval(reloj);S.t=0;S.k++;S.ult=null;acorde(660,440);bandeja();pinta()}
+const salen=(l=S.jug.map((_,i)=>i))=>l.forEach((i,n)=>{const e=$('j'+i);e.style.setProperty('--d',n*.12+'s');e.classList.add('sale');setTimeout(()=>e.classList.remove('sale'),700+n*120)});
+function cierra(){
+ clearInterval(reloj);S.log.push({f:S.f,ini:S.ini||S.pos,pos:S.pos,voto:S.voto,hero:S.hero,puntos:S.puntos||null});S.puntos=null;
+ if(!C.vistas.includes(S.f.t))C.vistas.push(S.f.t);cfg();
+ S.r++;S.r<S.tot?ronda():final();
+}
+$('otra').onclick=()=>{if(!S.extra.length)return;let k=S.extra.findIndex(f=>f.n===S.f.n);if(k<0)k=0;S.mazo[S.r]=S.extra.splice(k,1)[0];ronda()};
+$('salir').onclick=()=>{$('terminar').hidden=!S.log.length;$('dsalir').showModal()};
+$('sisalir').onclick=()=>{$('dsalir').close();clearInterval(reloj);salva();S=null;ver('home');inicio()};
+$('terminar').onclick=()=>{$('dsalir').close();clearInterval(reloj);final()};
+$('grande').hidden=!document.fullscreenEnabled;
+$('grande').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{$('grande').hidden=true})};
+document.addEventListener('fullscreenchange',()=>$('grande').textContent=document.fullscreenElement?'Reducir':'Ampliar');
+
+/* ---------- Gestos: cambian ojos y boca un momento, sin tocar el look guardado ---------- */
+const GESTO={piensa:{b:7},susto:{o:6,b:1},bravo:{o:4,b:4},habla:{o:4,b:1},apuro:{o:6,b:7},feliz:{o:1,b:0},triunfo:{o:9,b:2},gana:{o:1,b:2},perdido:{o:8,b:3},burla:{o:5,b:5},amor:{o:3,b:0}};
+const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches, FX=new Map();
+const con=(v,g)=>{const x=C.gestos&&GESTO[g];return x?{...v,...x,o:v.o===7?7:x.o??v.o}:v}; // el de un solo ojo lo conserva
+function gesto(i){
+ if([...D.values()].some(d=>d.i===i))return 'susto';
+ if(FX.has(i))return FX.get(i).g;
+ if(S.fase==='piensa')return 'piensa';
+ if(S.fase==='debate'&&S.puntas.slice(S.k).includes(i)){if(S.t>0&&i===S.puntas[S.k])return quieto||S.t%2?'habla':'bravo';return S.junto?'apuro':'bravo'}
+ if(S.fase==='revela'){if(i===S.hero)return S.puntos.some(x=>x>0)?'feliz':'burla';return ['perdido','feliz','feliz','triunfo'][S.puntos[i]]}
+ return ''}
+function gestos(){if(!S||$('game').hidden)return;S.jug.forEach((p,i)=>{const e=$('j'+i);if(!e)return;const g=gesto(i);if((e.dataset.g||'')===g)return;e.dataset.g=g;const t=document.createElement('template');t.innerHTML=fant(con(p.v,g));e.querySelector('svg').replaceWith(t.content.querySelector('svg'))})}
+function momento(l,g,ms){l.forEach(i=>{const m={g};FX.set(i,m);setTimeout(()=>{if(FX.get(i)===m){FX.delete(i);gestos()}},ms)});gestos()}
+function convence(i,p){ // ¿i se movió hacia alguno de los que defendían su posición?
+ S.conv??={};const a=S.ini[i].v,oyo=S.puntas.slice(0,S.k+(S.t>0?1:0)).filter(j=>j!==i),l=oyo.length?oyo:S.puntas.filter(j=>j!==i);
+ const [g,j]=l.map(j=>[Math.abs(a-S.pos[j].v)-Math.abs(p.v-S.pos[j].v),j]).sort((x,y)=>y[0]-x[0])[0]||[0];
+ if(S.junto||g<.05){delete S.conv[i];S.ult=null;return}
+ if(S.conv[i]===j)return;S.conv[i]=j;S.ult=[j,i];momento([j],'gana',3500);momento([i],'feliz',2500);acorde(523,659,880)}
+
+/* ---------- Geometría: v = 0 (izquierda) a 1 (derecha); y = 0 a 1 dentro de las franjas ---------- */
+let G={};
+function mide(){
+ const A=$('arena'),W=A.clientWidth,H=A.clientHeight,n=S.jug.length;
+ const plano=W>H&&H<430;let g=clamp(40,Math.min(W/6.4,H/(plano?6:4.6)),86);if(n>6)g=Math.max(38,g*.86);if(n>9)g=Math.max(36,g*.88);
+ const alto=g*90/64+18,fila=Math.min(n,Math.floor((W-8)/(g+8))),cada=Math.min(g+26,(W-8)/fila),filas=Math.ceil(n/fila);
+ document.documentElement.style.setProperty('--g',g+'px');
+ document.documentElement.style.setProperty('--T',(plano&&(['debate','revela'].includes(S.fase)||S.fase==='pon'&&!faltan()||activo()!==null&&S.pos[activo()])?64:Math.max(W<620?128:0,(plano?30:36)+(activo()!==null?1:filas)*(alto+4)+4))+'px');
+ G={plano,W,g,alto,cada,fila,Z:$('zonas').clientHeight};G.techo=Math.min(34,G.Z*.12);G.piso=Math.max(G.techo+1,G.Z-alto-2);
+}
+const px=p=>[p.v*(G.W-G.g),G.techo+p.y*(G.piso-G.techo)];
+const vy=(x,y)=>({v:clamp(0,x/(G.W-G.g),1),y:clamp(0,(y-G.techo)/(G.piso-G.techo),1)});
+function puesto(i){const a=activo();if(a!==null)return [(G.W-G.g)/2,G.Z+(G.plano?28:36)];
+ const l=S.jug.map((_,k)=>k).filter(k=>k!==S.hero),k=l.indexOf(i),f=Math.floor(k/G.fila),m=Math.min(G.fila,l.length-f*G.fila);
+ return [G.W/2+((k%G.fila)-(m-1)/2)*G.cada-G.g/2,G.Z+(G.plano?28:36)+f*(G.alto+4)]}
+function libre(i,p,otros){ // misma posición horizontal; busca altura sin tapar a nadie
+ const [x,y]=px(p),q=otros.filter(k=>k!==i&&S.pos[k]).map(k=>px(S.pos[k])),choca=z=>q.some(o=>Math.abs(o[0]-x)<G.g*.92&&Math.abs(o[1]-z)<G.alto*.92);
+ for(let d=0;d<G.Z;d+=6)for(const z of[y-d,y+d])if(z>=G.techo&&z<=G.piso&&!choca(z))return vy(x,z);
+ let m=p,dm=-1;for(let z=G.techo;z<=G.piso;z+=6){const c=Math.min(...q.filter(o=>Math.abs(o[0]-x)<G.g*.92).map(o=>Math.abs(o[1]-z)));if(c>dm){dm=c;m=vy(x,z)}}return m}
+function acomoda(){const y=[];S.pos.forEach((p,i)=>{if(p){S.pos[i]=libre(i,p,y);y.push(i)}})}
+const pone=(e,x,y)=>{e.style.transform=`translate(${x}px,${y}px)`};
+function pinta(anima){
+ if(!S||$('game').hidden)return;mide();const a=activo();
+ S.jug.forEach((p,i)=>{const e=$('j'+i),q=S.pos[i];if(e.classList.contains('drag'))return;
+  e.classList.toggle('anda',!!anima);
+  e.classList.toggle('fuera',(a!==null&&a!==i)||(S.fase==='pon'&&i===S.hero));
+  e.classList.toggle('no',!puede(i));e.tabIndex=puede(i)?0:-1;
+  e.classList.toggle('punta',S.fase==='debate'&&S.puntas.slice(S.k,S.k+(S.k||S.t?1:2)).includes(i));
+  e.classList.toggle('hero',S.fase==='revela'&&i===S.hero);
+  pone(e,...(q?px(q):puesto(i)));
+  const m=S.fase==='debate'&&q&&Math.abs(q.v-S.ini[i].v)>.02,b=$('a'+i),r=$('r'+i);b.hidden=r.hidden=!m;
+  if(m){const [x0,y0]=px(S.ini[i]),[x1,y1]=px(q),h=G.g/2,k=G.alto*.45;pone(b,x0,y0);r.style.width=Math.hypot(x1-x0,y1-y0)+'px';r.style.transform=`translate(${x0+h}px,${y0+k}px) rotate(${Math.atan2(y1-y0,x1-x0)}rad)`}});
+ gestos();
+}
+const roA=new ResizeObserver(()=>pinta());roA.observe($('arena'));roA.observe($('zonas'));
+
+/* ---------- Arrastrar y lanzar, con varios dedos a la vez ---------- */
+let zi=5;
+$('capa').addEventListener('pointerdown',e=>{const b=e.target.closest('.j');if(!b||!S)return;const i=+b.dataset.i;if(!puede(i)||[...D.values()].some(d=>d.i===i))return;
+ e.preventDefault();b.setPointerCapture(e.pointerId);const [x,y]=S.pos[i]?px(S.pos[i]):puesto(i);
+ D.set(e.pointerId,{i,b,dx:e.clientX-x,dy:e.clientY-y,x,y,x0:x,y0:y,h:[[e.timeStamp,x,y]]});b.classList.remove('anda');b.classList.add('drag');b.style.zIndex=++zi;nota(330,.06);gestos()});
+$('capa').addEventListener('pointermove',e=>{const d=D.get(e.pointerId);if(!d)return;
+ d.x=clamp(0,e.clientX-d.dx,G.W-G.g);d.y=clamp(0,e.clientY-d.dy,$('arena').clientHeight-G.alto);
+ d.h.push([e.timeStamp,d.x,d.y]);while(d.h.length>2&&e.timeStamp-d.h[0][0]>90)d.h.shift();
+ pone(d.b,d.x,d.y);d.b.style.setProperty('--lean',clamp(-18,(d.x-d.h[0][1])*.4,18)+'deg');
+ const z=Math.min(5,Math.floor(vy(d.x,0).v*6)),t=d.b.querySelector('.dice');d.b.classList.toggle('encima',d.y+G.alto/2<G.Z);
+ if(d.z!==z){d.z=z;t.textContent=ZONA[z]}
+ const c=d.x+G.g/2,w=t.offsetWidth/2+8;t.style.setProperty('--dx',Math.max(0,w-c)-Math.max(0,c+w-G.W)+'px')});
+function suelta(e){const d=D.get(e.pointerId);if(!d)return;D.delete(e.pointerId);const {i,b,h}=d;b.classList.remove('drag','encima');b.classList.add('anda');
+ if(!S||!puede(i))return pinta(true);
+ const [t0,x0,y0]=h[0],dt=e.timeStamp-t0;let vx=0,vyy=0;if(h.length>1&&dt>0&&dt<200){vx=(d.x-x0)/dt;vyy=(d.y-y0)/dt}
+ const rap=Math.hypot(vx,vyy)>.45,x=clamp(0,d.x+(rap?vx*170:0),G.W-G.g),y=d.y+(rap?vyy*170:0);
+ if(Math.hypot(d.x-d.x0,d.y-d.y0)<4&&!rap){pinta(true);return}
+ coloca(i,y+G.alto/2>G.Z&&S.fase!=='debate'?null:vy(x,y))}
+function coloca(i,p){
+ const solo=activo()!==null, otros=solo?[]:S.jug.map((_,k)=>k).filter(k=>!(S.fase==='pon'&&k===S.hero));
+ S.pos[i]=p&&libre(i,p,otros);if(S.fase==='debate')convence(i,S.pos[i]);nota(p?520:260,.1);if(p&&navigator.vibrate)try{navigator.vibrate(12)}catch{}
+ if(S.fase!=='piensa')$('otra').hidden=S.fase==='debate'||!S.extra.length||S.pos.some(Boolean);
+ bandeja();pinta(true);salva()}
+$('capa').addEventListener('pointerup',suelta);$('capa').addEventListener('pointercancel',suelta);
+$('capa').addEventListener('keydown',e=>{const b=e.target.closest('.j'),s={ArrowLeft:-.04,ArrowRight:.04}[e.key];if(!b||!s||!puede(+b.dataset.i))return;e.preventDefault();const i=+b.dataset.i,p=S.pos[i]||{v:.5,y:.5};coloca(i,{v:clamp(0,p.v+s,1),y:p.y})});
+
+/* ---------- Resultados ---------- */
+const media=a=>a.length?sum(a)/a.length:0;
+function calcula(L=S.log,J=S.jug){
+ const n=J.length,R={};
+ if(S.modo==='conozco'){R.pts=J.map((_,i)=>sum(L.map(l=>l.puntos?.[i]||0)));
+  R.libro=J.map((_,i)=>{const m=L.filter(l=>l.hero===i);return m.length?media(m.flatMap(l=>l.pos.filter((_,k)=>k!==i).map(p=>Math.abs(p.v-l.pos[i].v)))):null});return R}
+ R.par=[];for(let a=0;a<n;a++)for(let b=a+1;b<n;b++)R.par.push({a,b,s:Math.round(100*(1-media(L.map(l=>Math.abs(l.ini[a].v-l.ini[b].v)))))});R.par.sort((x,y)=>y.s-x.s);
+ R.mov=J.map((_,i)=>sum(L.map(l=>Math.abs(l.pos[i].v-l.ini[i].v))));
+ R.raro=J.map((_,i)=>media(L.map(l=>Math.abs(l.ini[i].v-media(l.ini.filter((_,k)=>k!==i).map(p=>p.v))))));
+ return R}
+const abre=l=>{const v=l.ini.map(p=>p.v),m=media(v);return Math.sqrt(media(v.map(x=>(x-m)**2)))};
+const top=a=>a.reduce((m,x,i)=>x!==null&&(m<0||x>a[m])?i:m,-1), nom=i=>S.jug[i].n;
+let texto='';
+function final(){
+ S.fase='fin';salva();ver('fin');const R=calcula(),L=S.log;let duo,tit,P=[];
+ const div=L.reduce((m,l)=>abre(l)>abre(m)?l:m,L[0]);
+ if(S.modo==='conozco'){const mx=Math.max(...R.pts),g=R.pts.map((p,i)=>p===mx?i:-1).filter(i=>i>=0);duo=g.slice(0,3);
+  tit=mx?`${g.map(nom).join(' y ')} ${g.length>1?'conocen':'conoce'} mejor al parche`:'Nadie conoce a nadie';
+  R.pts.map((p,i)=>[p,i]).sort((a,b)=>b[0]-a[0]).forEach(([p,i],k)=>P.push([k?'Puntos':'Más puntos',nom(i),`${p} ${p===1?'punto':'puntos'}`]));
+  const lb=R.libro.map(x=>x===null?null:-x),k=top(lb),m=top(R.libro);if(k>=0&&k!==m){P.push(['Libro abierto',nom(k),'Fue quien más fácil les quedó de adivinar.']);P.push(['Caja fuerte',nom(m),'Nadie le atina a lo que piensa.'])}}
+ else{const a=R.par[0],z=R.par.at(-1);duo=[a.a,a.b];tit=`${nom(a.a)} y ${nom(a.b)} piensan igualito`;if(a.s<80)tit=`${nom(a.a)} y ${nom(a.b)} son los más parecidos`;
+  P.push(['Almas gemelas',`${nom(a.a)} y ${nom(a.b)}`,`Coinciden en un ${a.s} %.`]);if(z!==a)P.push(['Polos opuestos',`${nom(z.a)} y ${nom(z.b)}`,`Coinciden en un ${z.s} %.`]);
+  const m=top(R.mov);P.push(R.mov[m]>.05?['Mente abierta',nom(m),'Fue quien más cambió de opinión.']:['Mente abierta','Nadie','Nadie dio su brazo a torcer.']);
+  if(S.jug.length>2)P.push(['Va por su lado',nom(top(R.raro)),'Quedó más lejos del resto del grupo.']);
+  P.push(['La que más dividió',div.f.t,''])}
+ $('titular').textContent=tit;$('duo').innerHTML=duo.map(i=>`<div>${fant(con(S.jug[i].v,S.modo==='conozco'?'triunfo':'amor'))}<span class="tag" style="max-width:none">${esc(nom(i))}</span></div>`).join('');
+ $('premios').innerHTML=P.map(([a,b,c])=>`<div><b>${a}</b><h3${b.length>24?' style="font-size:20px"':''}>${esc(b)}</h3><p>${c}</p></div>`).join('');
+ $('recap').innerHTML=L.map(l=>`<div><p>${esc(l.f.t)}${l.hero!==null?` <b>(${esc(nom(l.hero))})</b>`:''}</p><div class="tira"><div class="bandas"><i></i><i></i><i></i><i></i><i></i><i></i></div>${l.pos.map((p,i)=>`<div style="position:absolute;top:0;bottom:0;left:calc((100% - 34px)*${p.v});z-index:${i===l.hero?9:i}" title="${esc(nom(i))}">${fant(S.jug[i].v)}</div>`).join('')}</div><small>${l.pos.map((p,i)=>[p.v,i]).sort((a,b)=>a[0]-b[0]).map(([,i])=>esc(nom(i))).join(' · ')}</small></div>`).join('');
+ texto=[`Espectro: ${tit}`,...P.map(([a,b,c])=>`${a}: ${b}. ${c}`.trim()),'','Frases:',...L.map(l=>`- ${l.f.t} [${l.voto>0?'buena':l.voto<0?'floja':'sin voto'}, división ${Math.round(abre(l)*200)} %, se movieron ${l.pos.filter((p,i)=>Math.abs(p.v-l.ini[i].v)>.02).length}]`)].join('\n');
+ acorde(523,659,784,1047);try{localStorage.removeItem('espectro-partida')}catch{}
+}
+$('copiar').onclick=async()=>{try{await navigator.clipboard.writeText(texto);$('copiar').textContent='Copiado'}catch{$('copiar').textContent='No se pudo copiar'}setTimeout(()=>$('copiar').textContent='Copiar resultados',1800)};
+$('revancha').onclick=nueva;$('volver').onclick=()=>{S=null;ver('home');inicio()};$('jugar').onclick=nueva;
+const retoma=s=>{S=s;if(!S||!S.jug)return;S.jug=pasa(S.jug);if(S.fase==='fin')return final();monta();if(S.fase==='debate'||S.fase==='revela'){S.t=0;bandeja();$('frase').textContent=S.f.t;$('ronda').textContent=`${S.r+1} de ${S.tot}`;$('otra').hidden=true;pinta()}else fase(S.fase)};
+$('seguir').onclick=()=>retoma(lee('espectro-partida',null));
+
+const arranca=d=>{if(d?.C)C={...C,...d.C,jug:pasa(d.C.jug)};ver('home');opciones();inicio();if(d?.S)retoma(d.S)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,C}));
+if(hot?.ready)hot.ready(arranca);else arranca(hot?.data);
+}
+</script>
+</body>
+</html>
