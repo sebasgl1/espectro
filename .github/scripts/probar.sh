@@ -29,13 +29,14 @@ adb shell appops set $APP REQUEST_INSTALL_PACKAGES allow
 python3 -m http.server 8000 -d servidor > /dev/null 2>&1 &
 adb shell am start -W -n $APP/.MainActivity --es servidor http://10.0.2.2:8000
 sleep 5
-adb shell input swipe 540 1700 540 200 200; sleep 1; adb shell input swipe 540 1700 540 200 200; sleep 1
+for i in 1 2 3 4 5 6; do adb shell input swipe 540 1700 540 300 300; sleep 1; done # hasta el final: antes, el botón queda detrás de Jugar
+foto 4-final-del-inicio
 python3 .github/scripts/tocar.py '.*Buscar actualización'
-sleep 3; foto 4-hay-version
+sleep 3; foto 5-hay-version
 python3 .github/scripts/tocar.py 'Actualizar'
 python3 .github/scripts/tocar.py '(?i)update|install'
 for i in $(seq 1 30); do adb shell dumpsys package $APP | grep -q "versionCode=999" && break; sleep 1; done
-adb shell dumpsys package $APP | grep -q "versionCode=999" || { foto 5-no-actualizo; echo "::error title=actualizar::No quedó instalada la versión nueva"; exit 1; }
+adb shell dumpsys package $APP | grep -q "versionCode=999" || { foto 6-no-actualizo; echo "::error title=actualizar::No quedó instalada la versión nueva"; exit 1; }
 echo "Se actualizó desde la app"
 adb uninstall $APP
 
