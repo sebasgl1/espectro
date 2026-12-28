@@ -29,8 +29,7 @@ adb shell appops set $APP REQUEST_INSTALL_PACKAGES allow
 python3 -m http.server 8000 -d servidor > /dev/null 2>&1 &
 adb shell am start -W -n $APP/.MainActivity --es servidor http://10.0.2.2:8000
 sleep 5
-for i in 1 2 3 4 5 6; do adb shell input swipe 540 1700 540 300 300; sleep 1; done # hasta el final: antes, el botón queda detrás de Jugar
-foto 4-final-del-inicio
+foto 4-inicio
 python3 .github/scripts/tocar.py '.*Buscar actualización'
 sleep 3; foto 5-hay-version
 python3 .github/scripts/tocar.py 'Actualizar'

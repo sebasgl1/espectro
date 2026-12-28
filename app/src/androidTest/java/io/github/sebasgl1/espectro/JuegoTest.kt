@@ -102,6 +102,14 @@ class JuegoTest {
         SystemClock.sleep(500) // que terminen de acomodarse
     }
 
+    @Test fun temaOscuroSeQuedaGuardado() {
+        js("while(!document.getElementById('tema').textContent.includes('oscuro'))document.getElementById('tema').click()")
+        assertEquals("\"rgb(25, 16, 39)\"", js("getComputedStyle(document.body).backgroundColor"))
+        app.runOnUiThread { app.web.reload() }
+        SystemClock.sleep(1000)
+        espera("document.readyState==='complete'&&document.documentElement.dataset.tema==='oscuro'&&document.getElementById('tema').textContent.includes('oscuro')")
+    }
+
     @Test fun atrasPreguntaAntesDeSalir() {
         js("document.getElementById('jugar').click()")
         espera("!document.getElementById('game').hidden")

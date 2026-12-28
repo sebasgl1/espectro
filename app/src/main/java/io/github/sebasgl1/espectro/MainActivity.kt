@@ -6,6 +6,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.content.res.Configuration
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
@@ -32,6 +33,7 @@ import java.util.concurrent.Executors
 class MainActivity : Activity() {
     lateinit var web: WebView
         private set
+    private lateinit var marco: FrameLayout
     private lateinit var actualizador: Actualizador
     private val fondo = Executors.newSingleThreadExecutor()
     private var nueva: Version? = null
@@ -56,8 +58,8 @@ class MainActivity : Activity() {
             addJavascriptInterface(Nativo(), "Nativo")
             webViewClient = Cliente()
         }
-        val marco = FrameLayout(this)
-        marco.setBackgroundColor(Color.WHITE)
+        marco = FrameLayout(this)
+        pintaFondo(ajustes.getBoolean("oscuro", celularOscuro())) // como quedó la última vez, para abrir sin destello
         marco.addView(web, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         setContentView(marco)
 
@@ -74,6 +76,23 @@ class MainActivity : Activity() {
             }
         }
         web.loadUrl("https://$SITIO/index.html")
+    }
+
+    private val ajustes get() = getSharedPreferences("ajustes", MODE_PRIVATE)
+
+    private fun celularOscuro() =
+        resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+
+    /** Fondo detrás del juego: se ve al abrir y junto a la cámara. Igual a --paper en index.html. */
+    private fun pintaFondo(oscuro: Boolean) {
+        val color = if (oscuro) Color.rgb(0x19, 0x10, 0x27) else Color.WHITE
+        marco.setBackgroundColor(color)
+        web.setBackgroundColor(color)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        web.evaluateJavascript("window.cambioTema&&cambioTema()", null)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -116,6 +135,17 @@ class MainActivity : Activity() {
     inner class Nativo {
         @JavascriptInterface
         fun version(): String = actualizador.nombreActual
+
+        /** ¿El celular está en modo oscuro? */
+        @JavascriptInterface
+        fun oscuro(): Boolean = celularOscuro()
+
+        /** El juego avisa con qué tema quedó. */
+        @JavascriptInterface
+        fun tema(oscuro: Boolean) = runOnUiThread {
+            ajustes.edit().putBoolean("oscuro", oscuro).apply()
+            pintaFondo(oscuro)
+        }
 
         @JavascriptInterface
         fun buscar() = enFondo {

@@ -1,1 +1,2 @@
-Botón para buscar e instalar actualizaciones desde la app.
+Modo oscuro: sigue el tema del celular o se escoge con el botón Tema, arriba en el inicio.
+El botón Buscar actualización ahora también está arriba, a la vista.

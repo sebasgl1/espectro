@@ -7,7 +7,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
 <style>
-:root{color-scheme:light;--ink:#21133a;--paper:#fff;--soft:#f1edf7;--mid:#5d5074;--c0:#ff5b45;--c1:#ff9548;--c2:#ffcf4d;--c3:#8fe0d8;--c4:#4dbbea;--c5:#6a92ff;--g:62px;--T:130px}
+:root{color-scheme:light;--ink:#21133a;--paper:#fff;--soft:#f1edf7;--mid:#5d5074;--alza:#fff;--velo:#21133ab0;--c0:#ff5b45;--c1:#ff9548;--c2:#ffcf4d;--c3:#8fe0d8;--c4:#4dbbea;--c5:#6a92ff;--g:62px;--T:130px}
+:root[data-tema=oscuro]{color-scheme:dark;--ink:#f4effc;--paper:#191027;--soft:#3a2c56;--mid:#bdb0d6;--alza:#261a3b;--velo:#0a0512c0}
+/* sobre las franjas y el amarillo de lo escogido, la tinta siempre es oscura */
+#poster,#zonas,#capa,#fin header,.tira,#vista,.op input:checked+span,#tray .on,#piezas [aria-pressed=true]{--ink:#21133a;color:var(--ink)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:600 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -18,7 +21,7 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:var(--soft);border-radius:14px;min-height:44px;padding:8px 16px;font-weight:800;touch-action:manipulation}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.main{background:var(--ink);color:#fff}
+.main{background:var(--ink);color:var(--paper)}
 .main:focus-visible{outline-color:var(--c1)}
 
 .bandas{display:grid;grid-template-columns:calc(var(--g)/2 + (100% - var(--g))/6) repeat(4,calc((100% - var(--g))/6)) 1fr}
@@ -37,7 +40,8 @@ button:disabled{opacity:.45;cursor:default}
 #panel small{color:var(--mid);font-size:14px;display:block;margin-top:6px}
 .fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 form.fila{flex-wrap:nowrap}
-input[type=text]{flex:1;min-height:48px;border:2px solid var(--ink);border-radius:14px;padding:8px 14px;background:#fff;font-size:16px}
+input[type=text]{flex:1;min-height:48px;border:2px solid var(--ink);border-radius:14px;padding:8px 14px;background:var(--alza);font-size:16px}
+::placeholder{color:var(--mid);opacity:1}
 #nombres{margin-top:10px}
 .ficha{display:flex;background:var(--soft);border-radius:14px}
 .ficha button{display:flex;gap:6px;align-items:center;background:none;padding:4px 4px 4px 8px}
@@ -136,12 +140,12 @@ details>div{display:grid;gap:18px;padding:8px 0 4px}
 .tira .bandas{position:absolute;inset:0}
 .tira .f{position:absolute;top:8px}
 .tira em{position:absolute;bottom:2px;font:800 13px/1 Nunito,sans-serif;transform:translateX(-50%)}
-dialog{border:0;border-radius:20px;max-width:min(520px,calc(100vw - 32px));padding:22px;color:var(--ink);background:#fff}
-dialog::backdrop{background:#21133ab0}
+dialog{border:0;border-radius:20px;max-width:min(520px,calc(100vw - 32px));padding:22px;color:var(--ink);background:var(--alza)}
+dialog::backdrop{background:var(--velo)}
 dialog h2{font-size:26px;margin-bottom:12px}
 #dnueva{width:min(420px,calc(100vw - 32px))}#ntexto{white-space:pre-line;margin-bottom:16px;max-height:40vh;overflow-y:auto}
 #navance{width:100%;height:14px;accent-color:var(--ink);margin-bottom:16px}
-#version{color:var(--mid);font-size:14px;justify-self:center}
+#ajustes button{flex:1 0 auto;padding-inline:12px;font-size:14px}
 #deditor{padding:0;width:min(520px,calc(100vw - 20px));max-width:none;height:min(680px,calc(100vh - 20px));height:min(680px,calc(100dvh - 20px));max-height:none;overflow:hidden}
 #deditor[open]{display:grid;grid-template:auto auto auto minmax(0,1fr) auto/minmax(0,1fr)}
 #vista{position:relative;height:clamp(130px,26vh,190px);overflow:hidden}
@@ -150,7 +154,7 @@ dialog h2{font-size:26px;margin-bottom:12px}
 #fapodo{padding:12px 14px 0}
 #pestanas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:12px 14px 0}
 #pestanas button{padding:0;font-size:14px;border-radius:10px}
-#pestanas [aria-pressed=true]{background:var(--ink);color:#fff}
+#pestanas [aria-pressed=true]{background:var(--ink);color:var(--paper)}
 #piezas{overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px;padding:12px 14px;align-content:start;--g:44px}
 #piezas button{display:grid;place-content:center;padding:8px 4px 6px;min-height:78px}
 #piezas [aria-pressed=true]{background:var(--c2);box-shadow:inset 0 0 0 2px var(--ink)}
@@ -172,6 +176,11 @@ dialog ol{margin:0 0 16px;padding-left:1.3em;display:grid;gap:8px}
 }
 @media(prefers-reduced-motion:reduce){*,.j.anda{animation:none!important;transition:none!important}#cuenta.pum{opacity:0}}
 </style>
+<script>
+// Tema: va antes de dibujar para que no se vea un destello blanco. En Android, la app dice si el celular está en oscuro
+window.ponTema=t=>{const o=t==='oscuro'||t!=='claro'&&(window.Nativo?.oscuro?Nativo.oscuro():matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.dataset.tema=o?'oscuro':'claro';window.Nativo?.tema?.(o)};
+try{ponTema(JSON.parse(localStorage.getItem('espectro-cfg'))?.tema)}catch{ponTema()}
+</script>
 </head>
 <body>
 
@@ -182,6 +191,7 @@ dialog ol{margin:0 0 16px;padding-left:1.3em;display:grid;gap:8px}
     <div id="coro"></div>
   </div>
   <div id="panel">
+    <div class="fila" id="ajustes"><button id="tema"></button><button id="version" hidden>Buscar actualización</button></div>
     <section>
       <h2>Quiénes juegan</h2>
       <form class="fila" id="fnombre"><input type="text" id="nombre" maxlength="12" placeholder="Nombre" aria-label="Nombre del jugador" autocomplete="off" enterkeyhint="done"><button>Agregar</button></form>
@@ -204,7 +214,6 @@ dialog ol{margin:0 0 16px;padding-left:1.3em;display:grid;gap:8px}
           <div id="mias"></div><small>Quedan guardadas en este celular y salen de primeras.</small></section>
       </div>
     </details>
-    <button id="version" hidden></button>
     <div id="pie"><button id="seguir" hidden>Seguir la partida</button><button id="ayuda">Cómo se juega</button><button class="main" id="jugar">Jugar</button></div>
   </div>
 </section>
@@ -483,7 +492,7 @@ const pasa=l=>l.map(({a,...p})=>({...p,v:p.v||PRE[(a||0)%12]})); // convierte pa
 /* ---------- Estado ---------- */
 const lee=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, guarda=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const EJ=['Ana','Pipe','Sara','Juan'];
-let C=Object.assign({looks:{},jug:EJ.map((n,a)=>({n,a})),ej:true,modo:'juntos',niv:[1,2,3],tot:8,temas:Object.keys(TEMAS),pensar:6,defensa:30,son:true,gestos:true,mias:[],vistas:[]},lee('espectro-cfg',{}));
+let C=Object.assign({looks:{},jug:EJ.map((n,a)=>({n,a})),ej:true,modo:'juntos',niv:[1,2,3],tot:8,temas:Object.keys(TEMAS),pensar:6,defensa:30,son:true,tema:'auto',gestos:true,mias:[],vistas:[]},lee('espectro-cfg',{}));
 C.jug=pasa(C.jug);
 if(C.mazo!==2){C.mazo=2;C.niv=[1,2,3];C.temas=Object.keys(TEMAS)} // mazo nuevo: temas y niveles cambiaron
 let S=null, reloj=0;const D=new Map();
@@ -544,6 +553,10 @@ $('apodo').onchange=()=>{const p=C.jug[E],n=$('apodo').value.trim();if(n&&!C.jug
 $('fapodo').onsubmit=e=>{e.preventDefault();$('apodo').blur()};
 $('fmia').onsubmit=e=>{e.preventDefault();const t=$('mia').value.trim();if(t&&!C.mias.includes(t))C.mias.push(t);$('mia').value='';cfg();inicio()};
 $('mias').onclick=e=>{const b=e.target.closest('[data-m]');if(b){C.mias.splice(+b.dataset.m,1);cfg();inicio()}};
+const TEMA={auto:'automático',claro:'claro',oscuro:'oscuro'};
+window.cambioTema=()=>{ponTema(C.tema);$('tema').textContent=`Tema: ${TEMA[C.tema]||TEMA.auto}`}; // la app la llama si el celular cambia de tema
+$('tema').onclick=()=>{const l=Object.keys(TEMA);C.tema=l[(l.indexOf(C.tema)+1)%3];cfg();cambioTema()};
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',cambioTema);
 $('ayuda').onclick=()=>$('dayuda').showModal();
 document.querySelectorAll('[data-cerrar]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 
@@ -740,9 +753,9 @@ $('seguir').onclick=()=>retoma(lee('espectro-partida',null));
 /* ---------- Actualizar: solo dentro de la app de Android, que hace el trabajo y llama a actualiza() ---------- */
 if(window.Nativo?.buscar){
  const v=Nativo.version(), revisa=()=>{actualiza('buscando');if(!$('dnueva').open)$('dnueva').showModal();Nativo.buscar()};
- $('version').hidden=false;$('version').textContent=`Versión ${v} · Buscar actualización`;$('version').onclick=revisa;
+ $('version').hidden=false;$('version').onclick=revisa;
  const E={ // estado: título, texto, botón y lo que hace
-  buscando:()=>['Buscando…','Revisando si hay una versión nueva.'],
+  buscando:()=>['Buscando…',`Tienes la ${v}. Revisando si hay una versión nueva.`],
   aldia:()=>['Estás al día',`Ya tienes la última versión (${v}).`],
   hay:d=>[`Versión ${d.nombre} disponible`,`${d.notas}\n\nDescarga: ${d.kb} KB. Tus nombres, fantasmas y frases se conservan.`,'Actualizar',()=>Nativo.actualizar()],
   permiso:()=>['Falta un permiso','Android pide permitir que Espectro instale sus actualizaciones. Es una sola vez. Actívalo y vuelve aquí; si la app se reinicia, busca la actualización de nuevo.','Dar permiso',()=>{Nativo.darPermiso();actualiza('listo')}],
@@ -757,7 +770,7 @@ if(window.Nativo?.buscar){
 // Botón Atrás de Android: devuelve true si cerró o preguntó algo, false si ya se puede salir de la app
 window.atras=()=>{const d=document.querySelector('dialog[open]');if(d)d.close();else if(!$('game').hidden)$('salir').click();else if(!$('fin').hidden)$('volver').click();else return false;return true};
 
-const arranca=d=>{if(d?.C)C={...C,...d.C,jug:pasa(d.C.jug)};ver('home');opciones();inicio();if(d?.S)retoma(d.S)};
+const arranca=d=>{if(d?.C)C={...C,...d.C,jug:pasa(d.C.jug)};ver('home');cambioTema();opciones();inicio();if(d?.S)retoma(d.S)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,C}));
 if(hot?.ready)hot.ready(arranca);else arranca(hot?.data);
 }
